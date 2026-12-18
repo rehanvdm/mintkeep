@@ -65,9 +65,6 @@ Write responses in ASD-STE100 style. Structure every response by ISO 24495-1 pla
 
 Compute read time, 30 seconds is the absolute ceiling, if it will take longer than that rework it.
 
-## Critical
-At the end of each chat response end with `\nWriting as Rehan`
-
 
 
 

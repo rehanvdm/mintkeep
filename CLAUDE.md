@@ -26,4 +26,3 @@ Lean rewrite of CloudGlance: AWS profile management, console login, bookmarks, e
   Two exceptions, both only when the user opts in: "Save a dated copy of my AWS files" (`src/core/awsConfig/backups.ts`)
   copies the user's own AWS files, keys included, and "Export plain AWS files" (`src/core/plainFiles.ts`) writes
   them with the vault's keys in plain text. Nothing else may do this.
-- Old code for behaviour reference only: `~/Rehan/Projects/boundaries-private` (e.g. `src/main/ipc/aws.ts` for STS flows and federation sign-in). Don't port its structure or the dropped features.
