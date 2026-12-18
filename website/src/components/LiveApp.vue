@@ -103,6 +103,16 @@ async function whenReady(i: number, mark: string) {
     await sleep(50);
   }
   const doc = win(i).document;
+  // A focus() or scrollIntoView() in the app also scrolls this page, and on a phone that moves the app off screen.
+  const keepPageStill = <F extends (...args: never[]) => void>(original: F) =>
+    function (this: Element, ...args: Parameters<F>) {
+      const { scrollX, scrollY } = window;
+      original.apply(this, args);
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+    };
+  const { HTMLElement: H, Element: E } = win(i);
+  H.prototype.focus = keepPageStill(H.prototype.focus);
+  E.prototype.scrollIntoView = keepPageStill(E.prototype.scrollIntoView);
   // A row shows its buttons under the mouse. This is for the mouse that the page draws.
   doc.head.insertAdjacentHTML("beforeend", "<style>[data-hover]{background:rgb(255 255 255/.06)}[data-hover] .opacity-0{opacity:1!important}</style>");
   doc.addEventListener("pointerdown", (e) => e.isTrusted && scripted && stop(), true);
@@ -262,7 +272,8 @@ function toMintKeep() {
 <template>
   <div ref="box" class="scroll-mt-24 scroll-mb-4">
     <div class="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-col sm:overflow-visible sm:px-0">
-      <div class="flex shrink-0 gap-2 sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center">
+      <!-- On a phone, the buttons make 2 rows that scroll sideways together. -->
+      <div class="flex w-[62rem] shrink-0 flex-wrap gap-2 sm:mx-auto sm:w-auto sm:max-w-3xl sm:justify-center">
         <Button
           v-for="d in demos"
           :key="d.label"

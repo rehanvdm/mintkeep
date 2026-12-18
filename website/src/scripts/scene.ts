@@ -22,6 +22,18 @@ const sections = [...document.querySelectorAll<HTMLElement>("[data-mood]")];
 
 const MOODS: Record<string, Rgb> = { green: [10, 46, 28], red: [52, 14, 16], ink: [9, 20, 14] };
 
+/** The video's background at each second: the same as MOODS in video/timeline.js, where T.hook is 67.2 s. */
+const VIDEO_MOODS: [number, Rgb][] = [
+  [0, [24, 24, 26]], [4, [24, 24, 26]], [4.8, MOODS.red!], [7, MOODS.red!], [7.4, MOODS.green!],
+  [68.95, MOODS.green!], [69.05, MOODS.red!], [71.2, MOODS.red!], [71.5, MOODS.green!], [Infinity, MOODS.green!],
+];
+function videoMood(t: number): Rgb {
+  const i = VIDEO_MOODS.findLastIndex(([at]) => at <= t);
+  const [a, from] = VIDEO_MOODS[i]!;
+  const [b, to] = VIDEO_MOODS[i + 1]!;
+  return from.map((c, k) => mix(c, to[k]!, Math.min(1, (t - a) / (b - a)))) as Rgb;
+}
+
 // The count and the growth are the same as in video/timeline.js.
 const RINGS = 14;
 const outlinePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -71,8 +83,12 @@ function drawVideo(): Rgb | undefined {
     copyCtx.imageSmoothingQuality = "high";
   }
   copyCtx.drawImage(video, 0, 0, copy.width, copy.height);
-  [[4, 4], [1908, 4], [4, 1068]].forEach(([x, y], i) => sampler.drawImage(video, x!, y!, 8, 8, i, 0, 1, 1));
+  // Sample the copy, not the video: Android Chrome draws a video into a willReadFrequently canvas as black.
+  const k = copy.width / 1920;
+  [[4, 4], [1908, 4], [4, 1068]].forEach(([x, y], i) => sampler.drawImage(copy, x! * k, y! * k, 8 * k, 8 * k, i, 0, 1, 1));
   const d = sampler.getImageData(0, 0, 3, 1).data;
+  // The video has no black in it, so black means the read failed (Android Chrome). The video's timeline is then used.
+  if (!d.some((v, i) => i % 4 !== 3 && v > 0)) return videoMood(video.currentTime);
   const corners = [0, 4, 8].map((i): Rgb => [d[i]!, d[i + 1]!, d[i + 2]!]);
   return corners.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]))[0];
 }
