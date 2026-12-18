@@ -1,0 +1,39 @@
+{
+  "Personal": [
+    {
+      "version": 1,
+      "aws": [
+        {
+          "type": "iam",
+          "name": "Ops",
+          "color": "#e5484d",
+          "profileName": "old-ops",
+          "profileRegion": "eu-west-2",
+          "firefoxContainer": "",
+          "bookmarks": [
+            { "name": "Ops functions", "url": "https://eu-west-2.console.aws.amazon.com/lambda/home?region=eu-west-2#/functions" },
+            { "name": "Not a console link", "url": "https://example.com/wiki" }
+          ]
+        },
+        {
+          "type": "sso",
+          "name": "Prod",
+          "profileName": "prod-admin",
+          "profileRegion": "eu-west-1",
+          "firefoxContainer": "",
+          "bookmarks": [{ "name": "Prod alarms", "url": "https://eu-west-1.console.aws.amazon.com/cloudwatch/home?region=eu-west-1#alarmsV2:" }]
+        }
+      ],
+      "bookmarks": [
+        {
+          "name": "Handy",
+          "firefoxContainer": "",
+          "items": [
+            { "name": "IAM users", "url": "https://us-east-1.console.aws.amazon.com/iam/home#/users" },
+            { "name": "Billing (old)", "url": "https://console.aws.amazon.com/billing/home#/" }
+          ]
+        }
+      ]
+    }
+  ]
+}

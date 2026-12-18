@@ -1,0 +1,7 @@
+/* Starlight in the website's colours (src/styles/global.css). Dark only. */
+:root {
+  --sl-color-accent-low: #0a2e1c;
+  --sl-color-accent: #3fae4a;
+  --sl-color-accent-high: #b4f2b9;
+  --sl-color-black: #0b0b0b;
+}

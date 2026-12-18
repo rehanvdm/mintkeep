@@ -1,0 +1,46 @@
+---
+import { Image } from "astro:assets";
+import shield from "@/assets/shield.png";
+import Agents from "@/components/Agents.astro";
+import DownloadButton from "@/components/DownloadButton.astro";
+import Features from "@/components/Features.astro";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Hero from "@/components/Hero.astro";
+import LiveApp from "@/components/LiveApp.vue";
+import Questions from "@/components/Questions.vue";
+import Words from "@/components/Words.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <Header />
+  <main>
+    <Hero />
+
+    <section id="try" data-mood="green" class="wrap pt-20 pb-28 sm:pt-28 sm:pb-40">
+      <div class="mx-auto mb-10 max-w-4xl text-center" data-in>
+        <h2 class="title"><Words text="Made for humans." /></h2>
+        <p class="lede mt-5" data-reveal style="--wait: 250ms">This is the real app, running on demo data. Pick a demo, or just click around.</p>
+      </div>
+      <LiveApp client:visible={{ rootMargin: "400px" }} />
+    </section>
+
+    <Agents />
+    <Features />
+
+    <section id="questions" data-mood="ink" class="wrap pb-28 sm:pb-40">
+      <h2 class="title mb-12" data-in><Words text="Questions" /></h2>
+      <Questions client:visible />
+      <p class="mt-10 text-lg text-muted-foreground">Still have a question? <a class="text-foreground underline underline-offset-4" href="/docs/faq/">Find more answers in the docs</a>.</p>
+    </section>
+
+    <section id="download" data-mood="green" class="wrap flex min-h-[90svh] flex-col items-center justify-center py-28 text-center">
+      <div data-rings data-reveal><Image src={shield} alt="" width={512} class="w-44 sm:w-56" /></div>
+      <h2 class="title mt-10" data-in><Words text="Get MintKeep." /></h2>
+      <p class="lede mt-5 mb-9">Give your AWS secrets a better home. Free and open source, for macOS, Windows and Linux.</p>
+      <DownloadButton />
+    </section>
+  </main>
+  <Footer />
+</Layout>

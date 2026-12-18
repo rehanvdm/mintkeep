@@ -1,0 +1,80 @@
+# Builds the website and deploys it to S3 and CloudFront. The AWS side is in the private mintkeep-infra repo.
+# The AWS role accepts only this file, on main. A rename, another branch or an `environment:` on the job breaks the deploy.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", ".github/workflows/website.yml"]
+  # The live demo uses the app's src/. Run by hand to publish an app change without a website change.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: website
+
+# The actions are pinned to a commit: a moved tag must not get the AWS role.
+jobs:
+  # Runs the npm packages, so it gets no AWS access.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.2.16
+
+      # The demo builds the app's UI, and its Vite config needs the Electrobun files that the install script gets.
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile --ignore-scripts
+        working-directory: website
+      - run: bun run build
+        working-directory: website
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: website/dist
+          if-no-files-found: error
+          # Private repo storage is billed.
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website
+          path: dist
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.WEBSITE_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # _astro/ has a hash in each file name. It goes first, and old files stay, so a page that is open keeps working.
+      # Browsers check the other files on each visit. CloudFront keeps them until the invalidation.
+      - name: Upload
+        run: |
+          aws s3 sync dist/_astro "s3://$BUCKET/_astro" --no-progress \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync dist "s3://$BUCKET" --no-progress --delete --exclude "_astro/*" \
+            --cache-control "public, max-age=0, s-maxage=31536000"
+        env:
+          BUCKET: ${{ secrets.WEBSITE_BUCKET }}
+
+      - name: Invalidate CloudFront
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+        env:
+          DISTRIBUTION_ID: ${{ secrets.WEBSITE_DISTRIBUTION_ID }}

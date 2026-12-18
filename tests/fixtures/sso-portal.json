@@ -1,0 +1,12 @@
+{
+  "_comment": "Fake IAM Identity Center portal for fixture mode, tests and the UI mock. Fake account IDs only.",
+  "pageSize": 4,
+  "accounts": [
+    { "accountId": "111111111111", "accountName": "production", "emailAddress": "aws-prod@example.com", "roles": ["AdministratorAccess", "ReadOnlyAccess", "Billing"] },
+    { "accountId": "222222222222", "accountName": "staging", "emailAddress": "aws-staging@example.com", "roles": ["PowerUserAccess", "ReadOnlyAccess"] },
+    { "accountId": "666666666666", "accountName": "sandbox", "emailAddress": "aws-sandbox@example.com", "roles": ["AdministratorAccess"] },
+    { "accountId": "777777777777", "accountName": "shared-services", "emailAddress": "aws-shared@example.com", "roles": ["NetworkAdministrator", "ReadOnlyAccess"] },
+    { "accountId": "888888888888", "accountName": "security-audit", "emailAddress": "aws-security@example.com", "roles": ["SecurityAudit"] },
+    { "accountId": "999999999999", "accountName": "Data Platform", "emailAddress": "aws-data@example.com", "roles": ["DataEngineer", "ReadOnlyAccess"] }
+  ]
+}

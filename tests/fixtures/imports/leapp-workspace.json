@@ -1,0 +1,41 @@
+{
+  "_sessions": [
+    { "sessionId": "s-user", "sessionName": "Leapp User", "type": "awsIamUser", "region": "eu-west-1", "profileId": "p-user", "status": 0 },
+    {
+      "sessionId": "s-admin",
+      "sessionName": "Leapp Admin",
+      "type": "awsIamRoleChained",
+      "region": "eu-west-1",
+      "profileId": "p-admin",
+      "parentSessionId": "s-user",
+      "roleArn": "arn:aws:iam::444444444444:role/Admin",
+      "roleSessionName": "assumed-from-leapp"
+    },
+    {
+      "sessionId": "s-sso-dev",
+      "sessionName": "Leapp SSO Dev",
+      "type": "awsSsoRole",
+      "region": "us-east-1",
+      "profileId": "p-default",
+      "roleArn": "arn:aws:iam::111111111111/Developer",
+      "awsSsoConfigurationId": "i-leapp"
+    },
+    {
+      "sessionId": "s-sso-prod",
+      "sessionName": "Leapp SSO Prod",
+      "type": "awsSsoRole",
+      "region": "us-east-1",
+      "profileId": "p-default",
+      "roleArn": "arn:aws:iam::222222222222/ReadOnly",
+      "awsSsoConfigurationId": "i-leapp"
+    },
+    { "sessionId": "s-okta", "sessionName": "Okta", "type": "awsIamRoleFederated", "profileId": "p-okta", "roleArn": "arn:aws:iam::555555555555:role/Saml" }
+  ],
+  "_profiles": [
+    { "id": "p-default", "name": "default" },
+    { "id": "p-user", "name": "lp-user" },
+    { "id": "p-admin", "name": "lp-admin" },
+    { "id": "p-okta", "name": "lp-okta" }
+  ],
+  "_awsSsoIntegrations": [{ "id": "i-leapp", "alias": "Leapp Co", "portalUrl": "https://leapp-co.awsapps.com/start", "region": "eu-west-1" }]
+}

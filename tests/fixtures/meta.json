@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "bookmarks": [
+    {
+      "id": "fixture-lambda",
+      "name": "Lambda functions",
+      "url": "https://console.aws.amazon.com/lambda/home#/functions"
+    },
+    {
+      "id": "fixture-billing",
+      "name": "Billing",
+      "url": "https://console.aws.amazon.com/billing/home#/"
+    },
+    {
+      "id": "fixture-orders-api",
+      "name": "Orders API",
+      "url": "https://console.aws.amazon.com/lambda/home?region=eu-west-1#/functions/orders-api",
+      "profile": "prod-admin"
+    },
+    {
+      "id": "fixture-orders-logs",
+      "name": "Orders logs",
+      "url": "https://console.aws.amazon.com/cloudwatch/home?region=eu-west-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Forders-api",
+      "profile": "prod-admin"
+    },
+    {
+      "id": "fixture-staging-stack",
+      "name": "Staging stack",
+      "url": "https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks",
+      "profile": "staging-dev"
+    }
+  ],
+  "recents": [],
+  "groups": [
+    {
+      "id": "fixture-acme",
+      "name": "Acme",
+      "colour": "blue"
+    },
+    {
+      "id": "fixture-personal",
+      "name": "Personal",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAADCElEQVR42u3Q11KTURSG4e8iKIKIFEFEEEFEkGLjAjwTsYuiYu+o2HvD3utx6L0FAqFzAd6OOpMcBGVWkl3+fzGzZp7jvb79IuanRxAQ88MjCIj97hEExH5rEgTEfW0SBMR/aRYExH9uFgQs+dQsCEj42CIISPjQIghIfN8qCEh81yoIWPq2TRCQ9KZNEJD0uk0QsOxVuyAg+WW7ICD5RYcgYHljhyAgpbFTEJDyvFMQkPqsUxCQ+rRLEJD2pEsQkP64e7H4/auWZuMo0h918xc2zbxMRk9jxcNu5qKqE2DwOjIe9LClkCaUkQ3IuN/Dk2adYCPtGci818uTkUD6M5B5t5chI3WCjfSWYOWdPm4M1gnQGYOs233cGA+kMwZZt/pYMV4n2Eh1D1bd7GfFUiDlPci+0c+KpUDKe5B9fYAVW4FU92B1wwArlgIp70FOwyArlgIp70HOtUFWbAVS3YPcq4OsWAqkvAe5V4ZYsRVIdQ/W1A+xYimQ8h7kXfayYimQ8h7kXfJyY76OxhisvejlxnggnTHIvzDMkME6mkuQf36YJzN1tGeg4NwIT0YC6c9AwdkRtnTrmNiAdWd8zCmkMXgdhad9/EVVx+xpFJ7yLRbh01g4ivUnRwUBRSdGBQFFx8cEARvqxgQBxXV+QUDxMb8goOSoXxBQcmRcELCxdlwQUHp4QhBQemiCp7T67WE5MANlNROsRNLlf/b2oPzgJBNqaULZWIXyA5Ou008zL5PRbajYP+Uus3UCDM5Dxb4pt9hIMy+TiZHYtHfaFbbrBOjvxOY90w5zJk0onbUIPrF72hnO19H8IEJf2bJrxh630mh+EP88sbV6xgYOddT+iIWf2DlrCqs0Ch8E8cq2qlllcdVlBCaZwu78C2Ffqayai1zYe3wyRTgSET5XuWOOFlUadzNFNQ/On3Qxk8IwuJ7GsUxqk8Cnjr1GOnvAJ42lTJpLwLCOqUZGZoBhGiOZTA0A2zTKmcyeBvM0kWeydBR8/s+TBJJAEkgCSSAJJIEkkAQSC/oD/wYtN5larLUAAAAASUVORK5CYII="
+    }
+  ],
+  "accounts": {
+    "111111111111": {
+      "name": "Production",
+      "group": "fixture-acme"
+    },
+    "222222222222": {
+      "name": "Staging",
+      "group": "fixture-acme"
+    },
+    "555555555555": {
+      "name": "Personal",
+      "group": "fixture-personal"
+    },
+    "777777777777": {
+      "name": "Dev sandbox",
+      "group": "fixture-personal"
+    }
+  },
+  "profiles": {
+    "prod-admin": {
+      "note": "Break-glass only. Ping #ops before changing anything in prod.",
+      "colour": "red"
+    },
+    "tooling": {
+      "group": "fixture-personal"
+    },
+    "prod-readonly": {
+      "colour": "orange"
+    },
+    "staging-dev": {
+      "colour": "green"
+    },
+    "dev-admin": {
+      "colour": "purple"
+    }
+  }
+}

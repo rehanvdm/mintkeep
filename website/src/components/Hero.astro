@@ -1,0 +1,135 @@
+---
+import { Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from "@lucide/vue";
+import { Button } from "@/components/ui/button";
+import DownloadButton from "./DownloadButton.astro";
+import Words from "./Words.astro";
+---
+
+<section id="hero" data-mood="green">
+  <div data-in class="wrap relative z-10 pt-[clamp(3rem,9svh,7rem)] text-center">
+    <h1 class="mx-auto max-w-[14ch] text-[clamp(2.75rem,min(7.5vw,10.5svh),7rem)]"><Words text="AWS access for you and your agents." /></h1>
+    <div data-reveal style="--wait: 450ms">
+      <p class="lede mx-auto mt-7 max-w-xl sm:mt-9">Keep your AWS secrets in one encrypted vault. Jump into any account in one click. And when an agent wants in, it asks you first.</p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3 sm:mt-11">
+        <DownloadButton />
+        <Button id="watch" variant="ghost" class="group h-12 rounded-lg px-5 text-base">
+          <span data-jiggle>
+            <Volume2 class="size-5 group-data-[on]:hidden" />
+            <VolumeX class="hidden size-5 group-data-[on]:block" />
+          </span>
+          {/* Both labels take up room, so the button keeps its width. */}
+          <span class="grid text-left *:[grid-area:1/1]">
+            <span class="group-data-[on]:invisible">Watch with sound</span>
+            <span class="invisible group-data-[on]:visible">Turn sound off</span>
+          </span>
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  {/* The page takes the video's own colour (scripts/scene.ts), so the video needs no frame. */}
+  <div id="stage" class="relative mt-10 flex justify-center overflow-x-clip sm:mt-14">
+    <div class="screen">
+      <video
+        id="launch"
+        class="size-full"
+        src="/launch.mp4"
+        poster="/launch-poster.jpg"
+        width="1920"
+        height="1080"
+        muted
+        playsinline
+        preload="auto"
+        aria-label="The launch video: MintKeep moves AWS secrets from plain text files into a vault, opens the AWS console, and asks before an agent gets access."></video>
+      {/* scripts/scene.ts copies each frame here. A browser can show a video in slightly other colours than the page. */}
+      <canvas id="launch-copy" class="pointer-events-none absolute inset-0 size-full" aria-hidden="true"></canvas>
+    </div>
+    {/* On the video, or at the bottom of the window while the end of the video is below it. scripts/video.ts shows it and sets the labels. */}
+    <div class="pointer-events-none absolute inset-x-4 top-0 -bottom-4 flex flex-col items-center justify-end sm:bottom-[5%]">
+      <div id="bar" class="bar" role="group" aria-label="Video player">
+        <Button id="pause" variant="ghost" size="icon" aria-label="Play the video" class="group rounded-full">
+          <Pause class="hidden size-4.5 fill-current group-data-[on]:block" />
+          <Play class="size-4.5 fill-current group-data-[on]:hidden" />
+        </Button>
+        <Button id="restart" variant="ghost" size="icon" aria-label="Restart the video" title="Restart the video" class="rounded-full"><RotateCcw class="size-4.5" /></Button>
+        <Button id="sound" variant="ghost" size="icon" aria-label="Turn the sound on" class="group rounded-full">
+          <Volume2 class="hidden size-4.5 group-data-[on]:block" />
+          <VolumeX class="size-4.5 group-data-[on]:hidden" />
+        </Button>
+        <input id="seek" type="range" min="0" max="110" step="any" value="0" aria-label="Position in the video" class="seek mx-2 h-9 min-w-0 flex-1 cursor-pointer" />
+        <span id="time" class="mr-1 hidden text-[13px] text-white/75 tabular-nums sm:block"></span>
+        <Button id="full" variant="ghost" size="icon" aria-label="Full screen" title="Full screen" class="rounded-full"><Maximize class="size-4.5" /></Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/video";
+</script>
+
+<style>
+  /* What you see in the video takes up 82% of its width at most. So the video is wider than the page's column (80rem,
+     without its padding), and what you see lines up with it. */
+  .screen {
+    position: relative;
+    flex-shrink: 0;
+    width: min(116vw, 92rem);
+    aspect-ratio: 16 / 9;
+    --edge: transparent, #000 5%, #000 95%, transparent;
+    mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+    mask-composite: intersect;
+  }
+  .bar {
+    position: sticky;
+    bottom: 1.5rem;
+    display: flex;
+    width: 100%;
+    max-width: 38rem;
+    align-items: center;
+    padding: 0.25rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    transition: opacity 0.5s;
+  }
+  .bar[data-show],
+  .bar:focus-within {
+    pointer-events: auto;
+    transition-duration: 0.2s;
+  }
+  .bar:not([data-show]):not(:focus-within) {
+    opacity: 0;
+  }
+  .seek {
+    --done: 0%;
+    appearance: none;
+    background: none;
+  }
+  .seek::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9px;
+    background: linear-gradient(to right, #fff var(--done), rgb(255 255 255 / 0.25) var(--done));
+  }
+  .seek::-moz-range-track {
+    height: 4px;
+    border-radius: 9px;
+    background: linear-gradient(to right, #fff var(--done), rgb(255 255 255 / 0.25) var(--done));
+  }
+  .seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .seek::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+  }
+</style>

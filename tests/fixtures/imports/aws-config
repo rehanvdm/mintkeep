@@ -1,0 +1,35 @@
+
+# Other tools' profiles: Granted and aws-vault. Fixture mode appends this with MINTKEEP_FIXTURE_IMPORTS=1.
+; Granted SSO profiles (granted sso populate)
+[profile gr-dev]
+granted_sso_start_url = https://granted-co.awsapps.com/start
+granted_sso_region = eu-west-1
+granted_sso_account_id = 111111111111
+granted_sso_role_name = Developer
+common_fate_generated_from = aws-sso
+credential_process = granted credential-process --profile gr-dev
+region = eu-west-1
+
+[profile gr-prod]
+granted_sso_start_url = https://granted-co.awsapps.com/start
+granted_sso_region = eu-west-1
+granted_sso_account_id = 222222222222
+granted_sso_role_name = ReadOnly
+common_fate_generated_from = aws-sso
+credential_process = granted credential-process --profile gr-prod
+region = eu-west-1
+
+; An IAM user with its keys in Granted's keychain item (granted credentials add)
+[profile gr-ops]
+region = us-east-1
+credential_process = granted credential-process --profile gr-ops
+
+; aws-vault: keys for av-ops and av-ci in its keychain (the stub has them)
+[profile av-ops]
+region = eu-west-1
+credential_process = aws-vault export --format=json av-ops
+
+[profile av-admin]
+source_profile = av-ops
+role_arn = arn:aws:iam::123456789012:role/Admin
+credential_process = aws-vault export --format=json av-admin

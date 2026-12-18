@@ -1,0 +1,13 @@
+---
+import { GITHUB } from "@/lib/site";
+---
+
+<footer class="wrap flex flex-wrap items-center gap-x-6 gap-y-3 border-t py-8 text-sm text-muted-foreground">
+  <p>MintKeep is not affiliated with Amazon Web Services.</p>
+  <nav class="flex gap-6 sm:ml-auto" aria-label="Footer">
+    <a class="hover:text-foreground" href="/docs/overview/">Docs</a>
+    <a class="hover:text-foreground" href={GITHUB}>GitHub</a>
+    <a class="hover:text-foreground" href={`${GITHUB}/issues`}>Issues</a>
+    <a class="hover:text-foreground" href={`${GITHUB}/security`}>Security</a>
+  </nav>
+</footer>

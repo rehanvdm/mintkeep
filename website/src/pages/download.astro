@@ -1,0 +1,87 @@
+---
+import { Download } from "@lucide/vue";
+import { cn } from "cn";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Words from "@/components/Words.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { latest, RELEASES } from "@/lib/site";
+import Layout from "../layouts/Layout.astro";
+
+const systems = [
+  {
+    os: "macOS",
+    files: [
+      ["Apple silicon", "macos-arm64-MintKeep.dmg"],
+      ["Intel", "macos-x64-MintKeep.dmg"],
+    ],
+    steps: ["Open the DMG.", "Drag MintKeep to Applications."],
+    note: "Not sure? Open the Apple menu, then About This Mac. “Chip” means Apple silicon. “Processor” means Intel.",
+  },
+  {
+    os: "Windows",
+    files: [["64-bit (x64)", "win-x64-MintKeep-Setup.zip"]],
+    steps: ["Extract the whole ZIP to a folder.", "Run MintKeep-Setup.exe in that folder."],
+    note: "The Windows build is not signed yet, so SmartScreen can warn you. If it does, click More info, then Run anyway.",
+  },
+  {
+    os: "Linux",
+    files: [["64-bit (x64)", "linux-x64-MintKeep-Setup.tar.gz"]],
+    steps: ["Extract the archive.", "Run ./installer in a terminal."],
+    note: "It installs to ~/.local/share and adds a desktop shortcut.",
+  },
+];
+---
+
+<Layout title="Download MintKeep for macOS, Windows and Linux" description="Download MintKeep, the free and open source app for your AWS profiles. For macOS (Apple silicon and Intel), Windows and Linux.">
+  <Header />
+  <main data-mood="green" class="wrap pt-[clamp(3rem,9svh,7rem)] pb-28">
+    <div class="text-center" data-in>
+      <h1 class="title"><Words text="Download MintKeep." /></h1>
+      <p class="lede mt-5">Free and open source. Pick your system.</p>
+    </div>
+
+    {/* The cards share their rows (subgrid), so the buttons, steps and notes line up across them. */}
+    <ul class="mt-14 grid gap-5 lg:grid-cols-3 lg:gap-y-0" data-rings>
+      {
+        systems.map((s) => (
+          <li data-os={s.os} class="group flex flex-col rounded-2xl lg:row-span-4 lg:grid lg:grid-rows-subgrid bg-[#0c0c0c] p-7 ring-1 ring-white/16 data-yours:ring-2 data-yours:ring-primary">
+            <h2 class="text-3xl">
+              {s.os}
+              <span class="sr-only hidden group-data-yours:inline">(your system)</span>
+            </h2>
+            <div class={cn("mt-6 grid content-start gap-3", s.files.length > 1 && "sm:max-lg:grid-cols-2 xl:grid-cols-2")}>
+              {s.files.map(([label, file]) => (
+                <a href={latest(file!)} aria-label={`Download for ${s.os}, ${label}`} class={cn(buttonVariants(), "h-12 rounded-lg text-base")}>
+                  <Download class="size-5" />
+                  {label}
+                </a>
+              ))}
+            </div>
+            <ol class="mt-7 list-decimal space-y-1.5 pl-5">
+              {s.steps.map((step) => <li>{step}</li>)}
+            </ol>
+            <p class="mt-5 text-[15px] leading-relaxed text-muted-foreground">{s.note}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-12 text-center text-lg">Installed it? <a class="underline underline-offset-4" href="/docs/getting-credentials/">Add your first profile</a>.</p>
+    <p class="mt-4 text-center text-muted-foreground">
+      You can also get every file and older versions from <a class="text-foreground underline underline-offset-4" href={RELEASES}>GitHub Releases</a>.
+    </p>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  /* Only the visitor's system has green buttons. When we don't know it, all of them do. */
+  ul:has([data-yours]) li:not([data-yours]) a {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  ul:has([data-yours]) li:not([data-yours]) a:hover {
+    background: oklch(0.32 0 0);
+  }
+</style>

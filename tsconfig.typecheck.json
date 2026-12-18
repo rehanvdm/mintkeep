@@ -1,0 +1,13 @@
+{
+  // Typecheck-only config. Electrobun ships raw .ts sources that don't pass our strict settings, so for
+  // `bun run typecheck` "electrobun/bun" resolves to a small shim of the API subset we use.
+  // Not used by Bun's bundler (it reads tsconfig.json), so builds still get the real package.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/ui/*"],
+      "electrobun/bun": ["./src/types/electrobun-bun.d.ts"],
+      "electrobun/view": ["./.hutch/devkit/api/browser/index.ts"]
+    }
+  }
+}

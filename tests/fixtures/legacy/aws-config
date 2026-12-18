@@ -1,0 +1,16 @@
+# Written by the old CloudGlance app: keys encrypted with its master password ("old-fixture-pw").
+
+[profile old-ops]
+region = eu-west-2
+mfa_serial = arn:aws:iam::777777777777:mfa/user-00011
+credential_process = "/Applications/CloudGlance.app/Contents/Resources/cli/cloudglance" "--aws-profile-name=old-ops" "--return-credential-process"
+cloudglance_is_encrypted = true
+cloudglance_encrypted_aws_access_key_id = ggw30JilSoURIhau9DruwyWIzvQhekibT4CDzQPKA59ZmKlbA0w4o/n2ss+uunxr297xDEVTVtyWwdkHVvRYQTJEXx+MS3wKx3Jaw/RlFAM=
+cloudglance_encrypted_aws_secret_access_key = 1yltnmtnyb38wA8azxFgslP10qp8AE0icLE3VgLewEsT3lWjlCyrm4BtiGkUo59lPDptLEk/KGEn7HRJPkTYzfQh9yEg17Cqp1DQfLCRtCo=
+
+[profile old-ci]
+region = us-east-1
+credential_process = "/Applications/CloudGlance.app/Contents/Resources/cli/cloudglance" "--aws-profile-name=old-ci" "--return-credential-process"
+cloudglance_is_encrypted = true
+cloudglance_encrypted_aws_access_key_id = bUWM5RLebOcJX23IHEddnbVLpE7CBndZWtat/2IfNMYTvlxMvH8ZKwwKynL35GYBmRpeP4i4h3GZLLlH1OIX5LaRw2ZRs1cv92zoghnaR0g=
+cloudglance_encrypted_aws_secret_access_key = eXnq8Z6DuVYPOj1TW/7HNsVE/2rAEefpAIiuhjnRFJF5Wphq9BVkavNEe3YHHB5I4IgD5tY44JIsTathge5Z5j8dh11J6dN/XTbZqqQ4/OQ=

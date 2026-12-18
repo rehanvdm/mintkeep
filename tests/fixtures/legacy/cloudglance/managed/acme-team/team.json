@@ -1,0 +1,26 @@
+{
+  "Acme team": [
+    {
+      "aws": [
+        {
+          "type": "sso",
+          "name": "Staging",
+          "profileName": "staging-dev",
+          "profileRegion": "us-east-1",
+          "firefoxContainer": "",
+          "bookmarks": [
+            { "name": "Staging queues", "url": "https://us-east-1.console.aws.amazon.com/sqs/v3/home?region=us-east-1#/queues" },
+            { "name": "Gone profile's page", "url": "https://console.aws.amazon.com/ec2/home?region=us-west-2#Instances:" }
+          ]
+        },
+        {
+          "type": "iam",
+          "name": "Retired",
+          "profileName": "retired-profile",
+          "bookmarks": [{ "name": "Retired dashboards", "url": "https://console.aws.amazon.com/cloudwatch/home?region=us-west-2#dashboards:" }]
+        }
+      ],
+      "bastions": [{ "type": "ssh", "name": "ignored", "host": "10.0.0.1", "port": 22, "username": "x", "keyPath": "/k", "tunnels": [] }]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+---
+import "../styles/global.css";
+
+const {
+  title = "MintKeep: AWS access for you and your agents",
+  description = "Keep your AWS secrets in one encrypted vault. Open any account in one click. Your coding agents ask you first. Free, for macOS, Windows and Linux.",
+} = Astro.props as { title?: string; description?: string };
+// The canonical link and the share image need `site` (astro.config.mjs).
+const url = (path: string) => Astro.site && new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a2e1c" />
+    <link rel="icon" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MintKeep" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      Astro.site && (
+        <>
+          <link rel="canonical" href={url(Astro.url.pathname)} />
+          <meta property="og:url" content={url(Astro.url.pathname)} />
+          <meta property="og:image" content={url("/og.png")} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="The MintKeep shield. AWS access for you and your agents. mintkeep.dev" />
+        </>
+      )
+    }
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <canvas id="lines" class="pointer-events-none fixed inset-0 -z-10 size-full" aria-hidden="true"></canvas>
+    <slot />
+    <script>
+      import "../scripts/os";
+      import "../scripts/reveal";
+      import "../scripts/scene";
+    </script>
+  </body>
+</html>

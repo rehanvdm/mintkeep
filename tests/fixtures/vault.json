@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "keyId": "0000f1c7",
+  "kdf": {
+    "name": "scrypt",
+    "N": 1024,
+    "r": 8,
+    "p": 1
+  },
+  "salt": "V+TJsc52FUPLpfo3lnUW0g==",
+  "nonce": "aMQlCkDEPmjr8oKJ",
+  "ciphertext": "7disFL3U+5Sr2EVGC5IcTh+Ej4tGuc1Ze6PHBeI0XINSVFaHWupFKbei2Q07ltD94lWz/YZeIfHpSfnCv2ydk5wNVx7lV8XxWNOW9M3VClc8uH0OvL5T8qjaFD0X2fGWgTOtvIUziFv6aGMcHUas23uSUQvtbgEuvgmrIi+tXh7PJIrLNtq4J/Tgpms7GrbbHPO8nmwzMTw="
+}

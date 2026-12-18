@@ -1,0 +1,7 @@
+{
+  "password": "1234",
+  "vaultKey": "mintkeep_0000f1c7_edaec336a0a40369bf23242c2a731dc36be7b40c7499502d64a43a0d5d2d3126",
+  "keys": {
+    "dev-user": { "accessKeyId": "AKIAFIXTUREFAKE00003", "secretAccessKey": "fixture-fake-vault-secret-not-real" }
+  }
+}

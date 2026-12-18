@@ -1,0 +1,3 @@
+#!/usr/bin/env bun
+// The stub AWS CLI as a program (macOS, Linux). The code is in aws.ts: Bun only compiles it for Windows with that name.
+import "./aws.ts";

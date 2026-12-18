@@ -1,0 +1,32 @@
+---
+import Words from "./Words.astro";
+
+// Colours, containers and bookmarks are not here: the live app above shows them.
+const features = [
+  ["Keep your commands", "The AWS CLI and the SDKs get their credentials from MintKeep. You type what you always typed."],
+  ["A vault with two locks", "It takes your password and a 256-bit vault key. A stolen copy of the file is useless without both.", "/docs/security/", "How the vault works"],
+  ["Every kind of profile", "IAM Identity Center (SSO), IAM users with MFA, and roles. All in one list."],
+  ["Bring your profiles with you", "Import from aws-vault, Granted, Leapp or CloudGlance. If you ever leave, export plain AWS files.", "/docs/compare-and-move/", "Import and leave"],
+  ["Let your agent do the admin", "Ask it to add profiles, groups and bookmarks. It can't change its own access."],
+  ["No account, no tracking", "There is nothing to sign up for. The app talks to AWS and checks for updates."],
+];
+---
+
+<section id="features" data-mood="ink" class="wrap py-28 sm:py-40">
+  <div class="max-w-5xl" data-in>
+    <h2 class="title"><Words text="Same workflow. No plain text keys." /></h2>
+  </div>
+  <dl class="mt-14 grid gap-x-12 gap-y-10 sm:mt-20 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-14">
+    {
+      features.map(([name, text, href, link]) => (
+        <div class="border-t pt-6" data-reveal>
+          <dt class="text-2xl font-semibold tracking-tight">{name}</dt>
+          <dd class="mt-3 text-lg leading-relaxed text-pretty text-muted-foreground">
+            {text}
+            {href && <a class="mt-3 block w-fit text-foreground underline underline-offset-4" href={href}>{link}</a>}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

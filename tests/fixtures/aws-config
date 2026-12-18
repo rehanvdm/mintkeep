@@ -1,0 +1,76 @@
+# Fixture AWS config for tests and fixture mode. Fake account IDs only.
+[default]
+region = eu-west-1
+output = json
+
+[sso-session acme]
+sso_start_url = https://acme.awsapps.com/start
+sso_region = eu-west-1
+sso_registration_scopes = sso:account:access
+
+; Production account (SSO)
+[profile prod-admin]
+sso_session = acme
+sso_account_id = 111111111111
+sso_role_name = AdministratorAccess
+region = eu-west-1
+
+[profile prod-readonly]
+sso_session = acme
+sso_account_id = 111111111111
+sso_role_name = ReadOnlyAccess
+region = eu-west-1
+
+[profile staging-dev]
+sso_session = acme
+sso_account_id = 222222222222
+sso_role_name = PowerUserAccess
+region = us-east-1
+
+# Legacy SSO profile without an sso-session block
+[profile legacy-sso]
+sso_start_url = https://legacy.awsapps.com/start
+sso_region = us-west-2
+sso_account_id = 333333333333
+sso_role_name = Developer
+region = us-west-2
+
+[profile expired-sso]
+sso_session = acme
+sso_account_id = 222222222222
+sso_role_name = ReadOnlyAccess
+
+[profile ci-deployer]
+role_arn = arn:aws:iam::222222222222:role/ci-deployer
+source_profile = personal
+region = us-east-1
+s3 =
+  max_concurrent_requests = 20
+
+[profile gov-audit]
+role_arn = arn:aws-us-gov:iam::444444444444:role/Auditor
+source_profile = personal
+region = us-gov-west-1
+
+[profile personal]
+region = eu-central-1
+mfa_serial = arn:aws:iam::555555555555:mfa/jane
+
+# Access keys in the MintKeep vault (tests/fixtures/vault.json, password "1234")
+[profile dev-user]
+credential_process = mintkeep credential-process --profile dev-user
+mfa_serial = arn:aws:iam::777777777777:mfa/user-00003
+region = eu-west-1
+
+[profile dev-admin]
+role_arn = arn:aws:iam::777777777777:role/Admin
+source_profile = dev-user
+region = eu-west-1
+
+[profile tooling]
+credential_process = /usr/local/bin/get-creds --account tooling
+region = eu-west-1
+
+[services local-dynamo]
+dynamodb =
+  endpoint_url = http://localhost:8000

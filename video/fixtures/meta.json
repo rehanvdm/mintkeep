@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "bookmarks": [
+    {
+      "id": "fixture-lambda",
+      "name": "Lambda functions",
+      "url": "https://console.aws.amazon.com/lambda/home#/functions"
+    },
+    {
+      "id": "fixture-billing",
+      "name": "Billing",
+      "url": "https://console.aws.amazon.com/billing/home#/"
+    },
+    {
+      "id": "fixture-orders-api",
+      "name": "Orders API",
+      "url": "https://console.aws.amazon.com/lambda/home?region=eu-west-1#/functions/orders-api",
+      "profile": "prod-admin"
+    },
+    {
+      "id": "fixture-orders-logs",
+      "name": "Orders logs",
+      "url": "https://console.aws.amazon.com/cloudwatch/home?region=eu-west-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Forders-api",
+      "profile": "prod-admin"
+    },
+    {
+      "id": "fixture-staging-stack",
+      "name": "Staging stack",
+      "url": "https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks",
+      "profile": "staging-dev"
+    }
+  ],
+  "recents": [],
+  "groups": [
+    {
+      "id": "acme",
+      "name": "Acme",
+      "colour": "blue"
+    },
+    {
+      "id": "side",
+      "name": "Side project",
+      "colour": "turquoise"
+    }
+  ],
+  "accounts": {
+    "111111111111": {
+      "name": "Production",
+      "group": "acme"
+    },
+    "222222222222": {
+      "name": "Staging",
+      "group": "acme"
+    },
+    "999999999999": {
+      "name": "Data platform",
+      "group": "acme"
+    },
+    "666666666666": {
+      "name": "Sandbox",
+      "group": "side"
+    },
+    "777777777777": {
+      "name": "Shared services",
+      "group": "acme"
+    }
+  },
+  "profiles": {
+    "prod-admin": {
+      "note": "Break-glass only. Ping #ops before changing anything in prod.",
+      "colour": "red"
+    },
+    "prod-readonly": {
+      "colour": "orange"
+    },
+    "staging-dev": {
+      "colour": "green"
+    },
+    "data-engineer": {
+      "colour": "blue"
+    },
+    "sandbox-admin": {
+      "colour": "purple"
+    },
+    "staging-readonly": {
+      "colour": "green"
+    },
+    "network-admin": {
+      "colour": "turquoise"
+    }
+  }
+}

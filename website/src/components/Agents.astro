@@ -1,0 +1,206 @@
+---
+import { Image } from "astro:assets";
+import ask from "@/assets/agent-ask.png";
+import grant from "@/assets/agent-grant.png";
+import log from "@/assets/agent-log.png";
+import remember from "@/assets/agent-remember.png";
+import setup from "@/assets/agent-setup.png";
+import { OUTLINE } from "@/lib/outline";
+import Words from "./Words.astro";
+
+const steps = [
+  {
+    mood: "green",
+    title: "Paste one prompt. Your agent sets itself up.",
+    text: "Pick MCP, a skill or AGENTS.md. The same prompt adds the guard hook.",
+    image: setup,
+    shot: "setup",
+    alt: "MintKeep's agent setup: copy an install prompt for the MCP server, the skill or the AGENTS.md snippet. The guard hook is on.",
+  },
+  {
+    mood: "red",
+    title: "A hook keeps agents out of your AWS files.",
+    text: "If your agent tries to read or print a secret, the hook steps in and tells it to ask you.",
+  },
+  {
+    mood: "green",
+    title: "So your agent has to ask you.",
+    text: "See why it wants in, and each permission it wants. You decide for how long.",
+    image: ask,
+    shot: "ask",
+    alt: "MintKeep asks: Allow Claude Code to use prod-admin? It shows the reason, the permissions, and buttons for 10 minutes, 1 hour or the session.",
+  },
+  {
+    mood: "green",
+    title: "Then the access ends.",
+    text: "Agents get short-lived credentials that cover only what you allowed. Changed your mind? End it in one click.",
+    image: grant,
+    shot: "grant",
+    alt: "The profile list. Three agents have access to prod-admin. Claude Code has 9 minutes left, Cursor 6 and Codex 3.",
+  },
+  {
+    mood: "green",
+    title: "Remember the permissions you trust.",
+    text: "Tired of the same prompt? Tick Remember, and that agent can skip it next time.",
+    image: remember,
+    shot: "remember",
+    alt: "A remembered permission: Claude Code can use ce:GetCostAndUsage on prod-admin. A Forget button removes it.",
+  },
+  {
+    mood: "green",
+    title: "The activity log shows each request and block.",
+    text: "See what each chat asked for, what you answered and what the hook stopped.",
+    image: log,
+    shot: "log",
+    alt: "The activity log with a denied request, a blocked command, an allowed request and a remembered one.",
+  },
+];
+---
+
+<section id="agents" data-mood="green" class="wrap py-28 sm:py-40">
+  <div class="mx-auto max-w-4xl text-center" data-in>
+    <h2 class="title"><Words text="Ready for agents." /></h2>
+    <p class="lede mt-5" data-reveal style="--wait: 250ms">Claude Code, Codex, Cursor, Gemini CLI. If your agent has a shell, it works with MintKeep.</p>
+  </div>
+
+  <ol class="mt-16 space-y-8 sm:mt-20">
+    {
+      steps.map((s, i) => (
+        <li class="step" style={`--n:${i}`} data-mood={s.mood}>
+          <div class="text">
+            <h3>{s.title}</h3>
+            <p class="lede mt-4">{s.text}</p>
+          </div>
+          <div class:list={["shot", s.mood]} data-rings>
+            <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+              {[0.5, 0.9, 1.3, 1.7, 2.1, 2.5].map((scale) => (
+                <path d={OUTLINE} transform={`scale(${scale})`} vector-effect="non-scaling-stroke" opacity={0.34 - scale * 0.1} />
+              ))}
+            </svg>
+            {s.image ? (
+              <Image src={s.image} alt={s.alt!} widths={[640, 1120, 1712]} sizes="(max-width: 1023px) 130vw, 1000px" class:list={["window", s.shot]} />
+            ) : (
+              <div class="window">
+                <div class="window-bar"><i class="bg-[#ff5f57]" /><i class="bg-[#febc2e]" /><i class="bg-[#28c840]" /><span>Claude Code</span></div>
+                <div class="terminal">
+                  <p class="dim">Why did the orders deploy fail?</p>
+                  <p><i class="bg-[#ef4444]" /><b>Read</b>(~/.aws/credentials)</p>
+                  <p class="blocked">MintKeep guard: the files in ~/.aws (the config, the credentials, the token caches) are off limits.</p>
+                  <p><i class="bg-[#4ade80]" /><b>Bash</b>(mintkeep request --profile prod-admin …)</p>
+                  <p class="dim">Waiting for you in MintKeep</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="mt-12 text-center text-lg text-muted-foreground">Want the details? <a class="text-foreground underline underline-offset-4" href="/docs/agents/">Read how agent access works</a>.</p>
+</section>
+
+<style>
+  .step {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: #0c0c0c;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.16),
+      0 -24px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  /* The steps stack as you scroll, like cards on a table. A short screen would hide the bottom of a stuck card. */
+  @media (min-height: 48rem) {
+    .step {
+      position: sticky;
+      top: calc(5rem + var(--n) * 0.875rem);
+    }
+  }
+  .text {
+    padding: 2rem 1.75rem 1rem;
+  }
+  h3 {
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  }
+  .shot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    min-width: 0;
+    overflow: hidden;
+    background: #0a2e1c;
+    color: #46c878;
+  }
+  .shot.red {
+    background: #340e10;
+    color: #ef5a5a;
+  }
+  .shot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .shot > :not(svg) {
+    position: relative;
+    color: var(--foreground);
+  }
+  .shot img {
+    width: 100%;
+    height: auto;
+  }
+  /* Zoomed in, like the camera in the video: the right side runs off the panel. */
+  .shot img.grant {
+    width: clamp(44rem, 70vw, 62rem);
+    max-width: none;
+    flex-shrink: 0;
+  }
+  .shot:has(.grant) {
+    justify-content: flex-start;
+  }
+  .terminal {
+    display: grid;
+    padding: 1.5rem;
+    gap: 0.9rem;
+    font: clamp(0.8rem, 1.2vw, 0.95rem)/1.5 var(--font-mono);
+    min-width: 0;
+  }
+  .terminal i {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.75em;
+    border-radius: 50%;
+  }
+  .dim {
+    color: #9a9a9a;
+  }
+  .blocked {
+    padding: 0.8rem 1rem;
+    border: 1.5px solid #7f1d1d;
+    border-radius: 0.6rem;
+    background: #2a0d0d;
+    color: #fca5a5;
+  }
+  @media (min-width: 1024px) {
+    .step {
+      grid-template-columns: 5fr 7fr;
+      min-height: 36rem;
+    }
+    .text {
+      align-self: center;
+      padding: 3rem 1rem 3rem 3.5rem;
+    }
+    .shot {
+      padding: 3rem;
+    }
+    .shot img.ask {
+      width: auto;
+      height: 31rem;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+artifacts/
+test-results/
+playwright-report/
+.cache/
+*.log
+.DS_Store
+.idea/
+# fixture-mode runtime output (app data written by dev/smoke runs)
+tests/fixtures/app-data/
+tests/fixtures/stub-bin/
+.hutch/
+.cottontail-tmp/
+
+# Apple signing certificate and notary API key (docs/RELEASING.md)
+*.p12
+*.p8
+
+# launch video: footage, frames and the result
+video/.out/
+video/*.mp4

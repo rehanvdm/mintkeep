@@ -1,0 +1,47 @@
+# Demo AWS config for the launch video. Fake account IDs only.
+[sso-session acme]
+sso_start_url = https://acme.awsapps.com/start
+sso_region = eu-west-1
+sso_registration_scopes = sso:account:access
+
+[profile prod-admin]
+sso_session = acme
+sso_account_id = 111111111111
+sso_role_name = AdministratorAccess
+region = us-east-1
+
+[profile prod-readonly]
+sso_session = acme
+sso_account_id = 111111111111
+sso_role_name = ReadOnlyAccess
+region = eu-west-1
+
+[profile staging-dev]
+sso_session = acme
+sso_account_id = 222222222222
+sso_role_name = PowerUserAccess
+region = eu-west-1
+
+[profile staging-readonly]
+sso_session = acme
+sso_account_id = 222222222222
+sso_role_name = ReadOnlyAccess
+region = eu-west-1
+
+[profile data-engineer]
+sso_session = acme
+sso_account_id = 999999999999
+sso_role_name = DataEngineer
+region = us-east-1
+
+[profile sandbox-admin]
+sso_session = acme
+sso_account_id = 666666666666
+sso_role_name = AdministratorAccess
+region = eu-west-1
+
+[profile network-admin]
+sso_session = acme
+sso_account_id = 777777777777
+sso_role_name = NetworkAdministrator
+region = eu-west-1

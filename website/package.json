@@ -1,0 +1,36 @@
+{
+  "name": "mintkeep-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run demo && astro dev",
+    "demo": "cd .. && bunx vite build --config website/demo/vite.config.ts",
+    "video": "bash scripts/video.sh",
+    "og": "bun scripts/og.ts",
+    "build": "bun run demo && astro check && astro build && bun scripts/checkLinks.ts",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.3",
+    "@astrojs/vue": "7.1.6",
+    "@lucide/vue": "1.88.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@vueuse/core": "15.1.0",
+    "astro": "7.4.14",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "reka-ui": "2.11.0",
+    "tailwindcss": "4.3.3",
+    "tw-animate-css": "1.4.0",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/bun": "1.4.4",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "@astrojs/runtime": "0.1.3",
+    "@astrojs/vite-plugin-astro": "0.1.4"
+  }
+}

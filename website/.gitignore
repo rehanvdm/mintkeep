@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/
+# built from the app by `bun run demo`
+public/demo/

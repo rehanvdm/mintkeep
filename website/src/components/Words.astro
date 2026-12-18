@@ -1,0 +1,6 @@
+---
+/** Text that comes in word by word when its [data-in] parent does. */
+const { text } = Astro.props as { text: string };
+---
+
+{text.split(" ").map((word, i) => <span class="word" style={`--i:${i}`}>{`${word} `}</span>)}

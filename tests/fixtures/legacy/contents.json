@@ -1,0 +1,15 @@
+{
+  "password": "old-fixture-pw",
+  "profiles": {
+    "old-ops": {
+      "accessKeyId": "AKIAFIXTUREFAKE00011",
+      "secretAccessKey": "fixture-fake-secret-value-0011",
+      "lines": ["region = eu-west-2", "mfa_serial = arn:aws:iam::777777777777:mfa/user-00011"]
+    },
+    "old-ci": {
+      "accessKeyId": "AKIAFIXTURENOMFA0012",
+      "secretAccessKey": "fixture-fake-secret-value-0012",
+      "lines": ["region = us-east-1"]
+    }
+  }
+}
