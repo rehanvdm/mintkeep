@@ -1,4 +1,5 @@
 // What the launch video shows at each second. Loaded by index.html. 100 BPM: a beat is 0.6 s, a bar 2.4 s.
+/* global $, prog, inOut, out, spring, mix, span, show, at, GREY, RED, GREEN, drawLines, drawCursor -- from lib.js */
 const BAR = 2.4;
 /**
  * The scenes in order: name, length in bars, and how the music plays (the kinds are in soundtrack.py). To move a scene
@@ -34,20 +35,6 @@ for (const [name, n] of SCENES) {
 const END = bars * BAR;
 /** Shown on the last screen. Change it if the download lives somewhere else. */
 const URL_TEXT = "github.com/rehanvdm/mintkeep";
-
-const $ = (id) => document.getElementById(id);
-const clamp = (x) => Math.min(1, Math.max(0, x));
-const prog = (t, a, d) => clamp((t - a) / d);
-const inOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const out = (x) => 1 - (1 - x) ** 4;
-/** Overshoots a little, then settles at 1. */
-const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(9 * x) * (1 - x));
-const mix = (a, b, x) => a + (b - a) * x;
-const span = (t, a, b, inD = 0.4, outD = 0.3) => out(prog(t, a, inD)) * (1 - inOut(prog(t, b - outD, outD)));
-const show = (el, o) => {
-  el.style.opacity = o;
-  el.style.visibility = o > 0.001 ? "visible" : "hidden";
-};
 
 /** Sounds for soundtrack.py: what, when. */
 const SOUNDS = [];
@@ -214,28 +201,7 @@ const TICKS = Array.from({ length: 10 }, (_, i) => T.count + 0.6 + (2.4 * (1 - 0
 
 // --- The background: the shield's outline again and again, growing slowly. Grey, then red while secrets lie around and
 // when a read is blocked; MintKeep is green. ---
-const OUTLINE = "M0 -254 C74 -196 146 -172 214 -164 Q228 -160 228 -146 C236 44 184 174 0 250 C-184 174 -236 44 -228 -146 Q-228 -160 -214 -164 C-146 -172 -74 -196 0 -254Z";
-const RINGS = 14;
-$("lines").innerHTML = `<path d="${OUTLINE}" vector-effect="non-scaling-stroke"/>`.repeat(RINGS);
-// Each mood: the background, the lines.
-const GREY = [[24, 24, 26], [150, 150, 155]];
-const RED = [[52, 14, 16], [239, 90, 90]];
-const GREEN = [[10, 46, 28], [70, 200, 120]];
 const MOODS = [[0, GREY], [4, GREY], [4.8, RED], [7, RED], [7.4, GREEN], [T.hook + 1.75, GREEN], [T.hook + 1.85, RED], [T.hook + 4, RED], [T.hook + 4.3, GREEN], [END + 9, GREEN]];
-function drawLines(t) {
-  const i = MOODS.findLastIndex((m) => m[0] <= t);
-  const [a, from] = MOODS[i];
-  const [b, to] = MOODS[i + 1];
-  const [back, line] = from.map((rgb, j) => `rgb(${rgb.map((c, k) => Math.round(mix(c, to[j][k], prog(t, a, b - a))))})`);
-  document.documentElement.style.setProperty("--bg", back);
-  [...$("lines").children].forEach((path, n) => {
-    const p = (n + t * 0.16) % RINGS;
-    path.setAttribute("transform", `translate(960 540) scale(${0.35 + p * 0.36})`);
-    path.setAttribute("stroke", line);
-    path.setAttribute("stroke-opacity", 0.27 * Math.min(1, p) * (1 - p / RINGS) ** 0.6);
-  });
-}
-
 // --- Under the section titles: what comes next. And large, while the agents' access runs out. ---
 const ICONS = {
   human: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />',
@@ -526,18 +492,6 @@ const CURSOR_ON = [
   [T.remember + 0.3, T.remember + 3.2],
 ];
 
-/** The value of keyframes {t, d, …} at t: each one eases from wherever the one before got to. */
-function at(keys, t, fields) {
-  let v = null;
-  for (const k of keys) {
-    if (k.t > t) break;
-    const p = inOut(prog(t, k.t, k.d));
-    const from = v ?? k;
-    v = Object.fromEntries(fields.map((f) => [f, mix(from[f], k[f], p)]));
-  }
-  return v;
-}
-
 const W = 1230 / 1040;
 async function drawApp(t) {
   const app = $("app");
@@ -582,14 +536,7 @@ async function drawApp(t) {
   if (!m) return;
   const x = 345 + tx + m.x * z;
   const y = 204 + 38 + ty + m.y * z;
-  const hit = CLICKS.find((k) => t >= k - 0.1 && t < k + 0.45);
-  const press = hit === undefined ? 0 : Math.sin(Math.PI * prog(t, hit - 0.1, 0.25));
-  $("cursor").style.transform = `translate(${x - 7}px, ${y - 4}px) scale(${1.35 - press * 0.22})`;
-  if (hit !== undefined && t >= hit) {
-    const p = prog(t, hit, 0.45);
-    show($("ring"), (1 - p) * 0.35 * o);
-    $("ring").style.transform = `translate(${x}px, ${y}px) scale(${0.3 + out(p) * 0.9})`;
-  }
+  drawCursor(t, x, y, o, CLICKS);
 }
 
 function drawKeys(t) {
@@ -618,7 +565,7 @@ function drawTerminals(t) {
 }
 
 async function seek(t) {
-  drawLines(t);
+  drawLines(t, MOODS, 960, 540);
   drawTexts(t);
   drawFiles(t);
   drawShield(t);

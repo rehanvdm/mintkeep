@@ -6,9 +6,11 @@ import { chromium, type Locator, type Page } from "@playwright/test";
 import { openSettings, row } from "../tests/e2e/helpers";
 import { AGENT_POLICY, AGENT_REASON, AGENT_TITLE, CHAT, CLIPBOARD, OTHER_CHATS, REMEMBERED } from "./demo";
 
-const OUT = join(import.meta.dir, ".out/app/");
+// SOCIAL=1: a narrow window, for the portrait clips (social.js).
+const SOCIAL = !!process.env.SOCIAL;
+const OUT = join(import.meta.dir, SOCIAL ? ".out/social/" : ".out/app/");
 mkdirSync(OUT, { recursive: true });
-const VIEW = { width: 1040, height: 690 };
+const VIEW = SOCIAL ? { width: 640, height: 700 } : { width: 1040, height: 690 };
 
 const browser = await chromium.launch();
 const badges: [number, string][] = [];
@@ -281,6 +283,10 @@ async function agents() {
   await page.evaluate(() => window.__mkMock!.guardBlocked({ kind: "env", caller: "Codex", tool: "shell", what: "printenv", folder: "billing", agentSession: "0199a4c2-7e1b" }));
   await request(page, { caller: "Codex", chat: "0199a4c2-7e1b", title: "Clean up old reports", reason: "Delete the old buckets", policy: { Version: "2012-10-17", Statement: [{ Effect: "Allow", Action: "s3:DeleteBucket", Resource: "arn:aws:s3:::acme-old-reports" }] } });
   await d.waitFor();
+  await page.waitForTimeout(300);
+  await away(page);
+  await shot(page, "deny-ask");
+  await hover(page, "deny", d.getByTestId("agent-deny"));
   await d.getByTestId("agent-deny").click();
   await d.waitFor({ state: "detached" });
   await openSettings(page, "agent-activity");

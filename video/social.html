@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- The social clips, 1080x1350: social.html?clip=ask. social.js says what each one shows. Like index.html, `seek(t)` draws second t. -->
+<html lang="en">
+<meta charset="utf-8" />
+<title>MintKeep social clips</title>
+<link rel="stylesheet" href="lib.css" />
+<style>
+  body { width: 1080px; height: 1350px; }
+  .caption { left: 60px; width: 960px; height: 220px; top: 62px; display: grid; place-items: center; text-align: center; text-wrap: balance; font-size: 80px; font-weight: 680; letter-spacing: -0.035em; line-height: 1.12; }
+  #app { left: 40px; top: 312px; width: 1000px; height: 998px; }
+  #view { position: relative; width: 1000px; height: 960px; overflow: hidden; background: #0c0c0c; }
+  #cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #cam img { position: absolute; top: 0; }
+  #fox { left: 40px; top: 400px; width: 1000px; height: 800px; }
+  .term { left: 40px; top: 420px; width: 1000px; }
+  .term .body { padding: 34px 0 44px; }
+  .term .line { padding: 14px 40px 14px 84px; text-indent: -44px; font-size: 34px; }
+  .term .line .dot { text-indent: 0; }
+  .term .blocked { margin: 10px 40px 10px 84px; padding: 20px 26px; border-radius: 12px; border: 2px solid #7f1d1d; background: #2a0d0d; color: #fca5a5; font-size: 31px; line-height: 1.45; }
+  .card { left: 0; top: 0; }
+  .card.wide { width: 800px; height: auto; padding: 38px 42px; }
+  .card.wide h3 { font-size: 40px; }
+  .card.wide p { font-size: 32px; }
+  .card.wide pre { font-size: 29px; }
+  .card.wide b { font-size: 28px; right: 34px; top: 38px; }
+  .card.half { width: 480px; height: 250px; padding: 38px 40px; }
+  .card.half svg { width: 54px; height: 54px; color: #6ee7b7; }
+  .card.half h3 { margin-top: 18px; font-size: 38px; }
+  .card.half p { font-size: 30px; }
+  .count { margin-top: 34px; font-size: 120px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  #shield { left: 0; top: 0; width: 512px; height: 512px; transform-origin: 0 0; }
+  .center { left: 0; width: 1080px; text-align: center; }
+</style>
+<body>
+  <svg id="lines" class="abs" style="inset: 0" width="1080" height="1350" fill="none" stroke-width="1.5"></svg>
+  <div id="halo" class="abs"></div>
+  <img id="shield" class="abs" src="../assets/icon.png" alt="" />
+  <div id="stage"></div>
+  <div id="app" class="abs frame">
+    <div class="bar"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i><span>MintKeep</span></div>
+    <div id="view"><div id="cam"></div></div>
+  </div>
+  <!-- Drawn here, as in index.html, which says where the pages in it come from. -->
+  <div id="fox" class="abs frame">
+    <div id="tabs"><i style="position: absolute; left: 18px; top: 22px; width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; box-shadow: 22px 0 #febc2e, 44px 0 #28c840"></i></div>
+    <div id="url-bar"><p><span></span><b></b></p></div>
+  </div>
+  <div id="ring" class="abs"></div>
+  <svg id="cursor" class="abs" viewBox="0 0 24 24"><path d="M4 2 L4 19.5 L8.4 15.6 L11.3 22.2 L14.4 20.9 L11.5 14.4 L17.5 14.2 Z" fill="#0a0a0a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+  <div id="texts"></div>
+  <div id="name" class="abs center" style="top: 700px; font-size: 136px; font-weight: 700; letter-spacing: -0.045em">MintKeep</div>
+  <div id="tag" class="abs center" style="top: 884px; font-size: 50px; font-weight: 450; letter-spacing: -0.02em; color: #c4c4c4">AWS access for you and your agents</div>
+  <div id="url" class="abs center" style="top: 1010px; font-size: 38px; line-height: 1.6; color: #a3a3a3"><span style="color: #f5f5f5; font-size: 54px; font-weight: 650">mintkeep.dev</span><br />Free and open source</div>
+</body>
+<script src="lib.js"></script>
+<script src="social.js"></script>
+</html>

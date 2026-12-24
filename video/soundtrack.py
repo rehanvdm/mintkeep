@@ -2,8 +2,10 @@
 # dependencies = ["numpy", "scipy"]
 # ///
 """The launch video's music and sounds, made from scratch (no samples, so no licence). `uv run video/soundtrack.py`
+With a clip's name (`uv run video/soundtrack.py ask`), it works in video/.out/ask/.
 Reads video/.out/sounds.json (render.ts writes it: the scenes with their kind of music, which sound when); writes video/.out/soundtrack.wav."""
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -11,11 +13,11 @@ from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
 SR, BEAT, BAR = 48000, 0.6, 2.4
-OUT = Path(__file__).parent / ".out"
+OUT = Path(__file__).parent.joinpath(".out", *sys.argv[1:])
 SHOWN = json.loads((OUT / "sounds.json").read_text())
 END = SHOWN["end"]
 # The music steps back where the read is blocked.
-BLOCK = next(s["t"] for s in SHOWN["sounds"] if s["type"] == "blocked")
+BLOCK = next((s["t"] for s in SHOWN["sounds"] if s["type"] == "blocked"), None)
 N = int((END + 1) * SR)
 rng = np.random.default_rng(7)
 
@@ -198,8 +200,10 @@ for (_, before), (at, kind) in zip(SCENES, SCENES[1:]):
         put(drums, clap(), at - 0.3, 0.2)
 # The end: back to the tune's home chord, left to ring.
 CLOSE = SCENES[-1][0]
-for b, (c, root) in enumerate([(CHORDS[0], 35), (CHORDS[3], 33), ([62, 66, 69, 73, 76], 38)]):
-    at = CLOSE + b * BAR
+ENDING = [(CHORDS[0], 35), (CHORDS[3], 33), ([62, 66, 69, 73, 76], 38)]
+skip = max(0, len(ENDING) - SHOWN["scenes"][-1][1])  # a short last screen leaves out the first chords
+for b, (c, root) in list(enumerate(ENDING))[skip:]:
+    at = CLOSE + (b - skip) * BAR
     for k, m in enumerate(c):
         put(chords, keys(m, 4.5 if b == 2 else 2.4), at + k * (0.05 if b == 2 else 0.012), 0.17, (k - 2) * 0.25)
     put(low, bass(root, 4 if b == 2 else 2.2), at, 0.36)
@@ -303,7 +307,7 @@ music = music * (1 - m) + filt(music, 650) * m * 1.25
 ride = 10 ** (by_scene(1, BAR) / 20) / loudness(music, BAR)
 ride[int((CLOSE + BAR) * SR) :] = ride[int((CLOSE + BAR) * SR)]
 music *= ride * 0.16
-music *= curve([(0, 0), (0.4, 1), (BLOCK - 0.15, 1), (BLOCK, 0.6), (BLOCK + 0.25, 0.6), (BLOCK + 1.2, 1), (END - 2.5, 0.9), (END - 0.1, 0), (END + 1, 0)])
+music *= curve([(0, 0), (0.4, 1), *([(BLOCK - 0.15, 1), (BLOCK, 0.6), (BLOCK + 0.25, 0.6), (BLOCK + 1.2, 1)] if BLOCK else []), (END - 2.5, 0.9), (END - 0.1, 0), (END + 1, 0)])
 
 mix = filt(music + fx * 1.5, 30, "high")
 mix = mix + 0.6 * filt(mix, 2200, "high", 1)
@@ -311,9 +315,9 @@ mix = np.tanh(mix / np.abs(mix).max() * 1.7)
 mix = mix[:, : int(END * SR)] / np.abs(mix).max() * 0.89
 wavfile.write(OUT / "soundtrack.wav", SR, (mix.T * 32767).astype(np.int16))
 
-# Check: no cut makes the sound jump. Each beat and a half against the one before, from the logo to the last screen.
+# Check: no cut makes the sound jump. Each beat and a half against the one before, from the logo (a clip: from the second scene) to the last screen.
 step = 1.5 * BEAT
-at = np.arange(next(t for t, kind in SCENES if kind == "lift") + step, CLOSE - step, step)
+at = np.arange(next((t for t, kind in SCENES if kind == "lift"), SCENES[1][0]) + step, CLOSE - step, step)
 level = [20 * np.log10(np.sqrt((mix[:, int(t * SR) : int((t + step) * SR)] ** 2).mean())) for t in at]
 jumps = sorted(((abs(b - a), t) for a, b, t in zip(level, level[1:], at[1:])), reverse=True)
 print("Largest level steps:", ", ".join(f"{d:.1f} dB at {t:.1f} s" for d, t in jumps[:5]))
