@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createMockApi } from "../api/mock";
 import { useAppState } from "../composables/useAppState";
@@ -44,9 +44,9 @@ describe("ProfileEditDialog", () => {
     type("set-region", "us-east-2");
     await settle();
     el("edit-save").click();
-    await settle();
+    // Save chains several mock calls, each a timer: a slow runner needs more than one settle.
+    await vi.waitFor(() => expect(store.state.value!.profiles.find((p) => p.name === "prod-admin")!.region).toBe("us-east-2"));
     expect(meta().note).toBe("From the agent");
-    expect(store.state.value!.profiles.find((p) => p.name === "prod-admin")!.region).toBe("us-east-2");
   });
 
   it("a failure after a saved step says what was saved", async () => {

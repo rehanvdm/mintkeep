@@ -18,6 +18,8 @@ export const FIXTURE_ENV = [
   "MINTKEEP_SSO_CACHE_DIR",
   "MINTKEEP_AWS_VAULT_BIN",
   "MINTKEEP_LEAPP_DIR",
+  "MINTKEEP_TOOLS_HOME",
+  "MINTKEEP_TOOLS_PATH",
 ] as const;
 
 export const FIXTURE_MACHINE_ID = "fixture-machine-id";

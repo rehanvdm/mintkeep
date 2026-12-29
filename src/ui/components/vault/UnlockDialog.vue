@@ -37,6 +37,7 @@ const lockKnown = computed(() => Boolean(props.store.state.value!.agents.securit
 const why = computed(() => {
   const p = props.prompt;
   if (!p) return "Enter your vault password to use your access-key profiles.";
+  if (p.command) return `${p.caller ?? "You"} ran ${p.command.length > 60 ? `${p.command.slice(0, 60)}…` : p.command}. Its login is in the vault.`;
   return p.requestedBy === "cli"
     ? `The AWS CLI asked for the credentials of ${p.profile}.`
     : `${p.reason ?? `Using ${p.profile}`} needs the vault.`;

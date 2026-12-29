@@ -104,7 +104,7 @@ const lockHelp = computed(() =>
     </SettingsSection>
 
     <SettingsSection v-if="vault.status !== 'none'" title="Start over">
-      <SettingsRow title="Lost the password or vault key?" description="Start a new, empty vault. The access keys in it are lost." data-testid="settings-vault-reset">
+      <SettingsRow title="Lost the password or vault key?" description="Start a new, empty vault. All that is in the old one is lost." data-testid="settings-vault-reset">
         <Button variant="outline" size="sm" data-testid="vault-lost" @click="resetOpen = true">Start a new vault…</Button>
       </SettingsRow>
     </SettingsSection>

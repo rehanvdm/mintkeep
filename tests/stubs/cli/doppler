@@ -1,0 +1,5 @@
+#!/bin/sh
+# The user's own doppler in fixture mode, with a made-up login. Only what "Move the login" needs.
+[ "$*" = "configure get token --plain --scope /" ] && echo dp.pt.FIXTURE-fixture-00001 && exit 0
+echo "stub doppler: not in the stub: $*" >&2
+exit 1

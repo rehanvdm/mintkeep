@@ -62,6 +62,13 @@ describe("readSettings", () => {
     expect(await readSettings(await settingsFile(JSON.stringify(tampered)), "linux")).toEqual(defaultSettings("linux"));
   });
 
+  test("tool logins: known services with a date, and only the name", async () => {
+    const at = "2026-01-15T09:30:00Z";
+    const text = JSON.stringify({ toolLogins: { github: { who: "octocat", at, token: "x" }, gitlab: { at }, depot: { who: 3, at }, doppler: "x" } });
+    expect((await readSettings(await settingsFile(text), "darwin")).toolLogins).toEqual({ github: { who: "octocat", at }, depot: { at } });
+    expect((await readSettings(await settingsFile('{"toolLogins":[1]}'), "darwin")).toolLogins).toEqual({});
+  });
+
   test("AWS file paths: trimmed strings kept, anything else is the default", async () => {
     const path = await settingsFile(JSON.stringify({ awsConfigFile: "  ~/aws-test/config ", awsCredentialsFile: 42 }));
     expect(await readSettings(path, "linux")).toMatchObject({ awsConfigFile: "~/aws-test/config", awsCredentialsFile: null });

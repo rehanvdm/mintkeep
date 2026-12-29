@@ -66,7 +66,7 @@ describe("CommandPalette", () => {
     const { input, items } = await openPalette();
     await key(input, "ArrowDown");
     expect(items()[1]!.getAttribute("data-active")).toBe("true");
-    await type(input, "s");
+    await type(input, "p");
     expect(items()[0]!.getAttribute("data-active")).toBe("true");
     await type(input, "zzz");
     expect(document.querySelector('[data-testid="palette-empty"]')).not.toBeNull();

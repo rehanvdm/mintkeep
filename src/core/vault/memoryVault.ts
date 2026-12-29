@@ -3,11 +3,11 @@
 import type { AgentSecurity } from "../../shared/agentSecurity";
 import { parseVaultKey, passwordProblem } from "../../shared/vault";
 import type { ShowVaultKeyResult, VaultResult, VaultStatus } from "../../shared/types";
-import { lockedError, VAULT_FAILURES, vaultFailure, type SsoSecret, type Vault, type VaultSecret } from "./types";
+import { lockedError, VAULT_FAILURES, vaultFailure, type SsoSecret, type ToolSecrets, type Vault, type VaultSecret } from "./types";
 
 export function createMemoryVault(
   /** `vaultKey` defaults to a fake one. */
-  initial?: { password: string; vaultKey?: string; keys: Record<string, VaultSecret>; sso?: Record<string, SsoSecret>; agents?: AgentSecurity },
+  initial?: { password: string; vaultKey?: string; keys: Record<string, VaultSecret>; sso?: Record<string, SsoSecret>; agents?: AgentSecurity; tools?: ToolSecrets },
   /** false: the OS vault doesn't have the vault key (new computer, keychain reset). */
   keyRemembered = true,
 ): Vault {
@@ -16,6 +16,7 @@ export function createMemoryVault(
     : undefined;
   let remembered = keyRemembered;
   let agents = initial?.agents;
+  let tools = initial?.tools;
   let isUnlocked = false;
 
   const open = () => {
@@ -67,6 +68,7 @@ export function createMemoryVault(
     async reset(): Promise<VaultResult> {
       stored = undefined;
       agents = undefined;
+      tools = undefined;
       isUnlocked = false;
       return { ok: true };
     },
@@ -107,6 +109,14 @@ export function createMemoryVault(
     async setSso(session, secret) {
       if (secret) open().sso.set(session, { ...secret });
       else open().sso.delete(session);
+    },
+    async getTools() {
+      open();
+      return tools && structuredClone(tools);
+    },
+    async setTools(next) {
+      open();
+      tools = structuredClone(next);
     },
     async getAgents() {
       open();

@@ -25,6 +25,7 @@ export default defineConfig({
         { label: 'Getting credentials', link: '/docs/getting-credentials/' },
         { label: 'Security', link: '/docs/security/' },
         { label: 'Agents', link: '/docs/agents/' },
+        { label: 'CLI tools', link: '/docs/cli-tools/' },
         { label: 'CLI and MCP reference', link: '/docs/cli-and-mcp/' },
         { label: 'Import and leave', link: '/docs/compare-and-move/' },
         { label: 'FAQ', link: '/docs/faq/' },

@@ -3,6 +3,7 @@
 import type { AgentGrant, AgentText, AgentTextResult } from "./agents";
 import type { AgentSecurityChange, SecurityChangeResult } from "./agentSecurity";
 import type { HelpLink } from "./links";
+import type { ConnectToolResult, ServiceId, ToolGrant } from "./tools";
 import type {
   FailureOf,
   FilePurpose,
@@ -236,6 +237,22 @@ export interface ApiRequestHandlers {
   /** Settings → General still offers the import. */
   dismissImport(req: { source: ImportSource }): Promise<void>;
 
+  /** Downloads the VM and installs `gh-mk` and the others. Again after a failure. */
+  setUpTools(): Promise<Result<"failed">>;
+  /** The files, the commands and the CLIs' settings. The logins stay in the vault. */
+  removeTools(): Promise<void>;
+  /** Checked with the service first, then saved in the vault. Can ask to unlock. */
+  connectTool(req: { service: ServiceId; token: string }): Promise<ConnectToolResult>;
+  /** Takes the login of the CLI on this computer. That one keeps working. */
+  moveToolLogin(req: { service: ServiceId }): Promise<ConnectToolResult>;
+  /** The token stays valid at the service. */
+  disconnectTool(req: { service: ServiceId }): Promise<Result<"no_vault" | "locked" | "write_failed" | "not_found">>;
+  /** Deny = cancelPrompt. */
+  answerToolPrompt(req: { id: string; grant: ToolGrant }): Promise<MfaAnswerResult>;
+  endToolGrant(req: { id: string }): Promise<void>;
+  /** Running commands stop too. */
+  stopToolVm(): Promise<void>;
+
   /** Also downloads it. */
   checkForUpdates(): Promise<UpdateState>;
   installUpdate(): Promise<InstallUpdateResult>;
@@ -247,8 +264,8 @@ export interface ApiRequestHandlers {
 export interface ChangeEvent {
   /** Bring the window to the front. */
   attention: boolean;
-  /** From the global hotkey or the tray menu. */
-  show?: "palette" | "unlock";
+  /** From the global hotkey or the tray menu. `connect:`: a command needs the login of that service. */
+  show?: "palette" | "unlock" | `connect:${ServiceId}`;
   /** From the native window event: the webview's own `focus` event doesn't fire when the app is re-activated. */
   focused?: boolean;
 }

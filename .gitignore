@@ -21,3 +21,6 @@ tests/fixtures/stub-bin/
 # launch video: footage, frames and the result
 video/.out/
 video/*.mp4
+
+# The VM for the CLI tools: downloads and build output (sandbox/build.ts)
+.sandbox/

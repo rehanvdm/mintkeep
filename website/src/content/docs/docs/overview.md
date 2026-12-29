@@ -54,6 +54,12 @@ MintKeep is a desktop app for your AWS profiles. It runs in the menu bar on macO
 - **Activity.** What each chat asked for, what you said and what the hook blocked.
 - **Agent actions.** Agents add bookmarks, groups and profiles when you ask. They can't change their own access.
 
+## Run gh, git, doppler and depot with a login in the vault
+
+- **[CLI tools](/docs/cli-tools/)** on a Mac with Apple silicon. `gh-mk` does what `gh` does, and the login never leaves MintKeep.
+- **Approve changes.** An agent can read, and MintKeep asks you before it changes something or reads a secret.
+- **Activity.** Each command, with the requests that it made.
+
 ## How your AWS tools get credentials from MintKeep
 
 A profile in the vault has a `credential_process` line in place of keys. The AWS CLI and SDKs run the `mintkeep` command, and the command asks the app:

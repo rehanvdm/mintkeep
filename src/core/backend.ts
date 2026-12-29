@@ -23,7 +23,7 @@ import { createCliDetection } from "./awsCli/detection";
 import { awsPathsEnv, createConfigWriter, expandHome, loadProfiles, readAwsFiles, resolveAwsPaths, tildeHome, type AwsPaths, type ParsedProfiles } from "./awsConfig";
 import { createAwsStore } from "./awsConfig/store";
 import { writeFileAtomic } from "./awsConfig/write";
-import { cliToolPath, cliToolState, createCliInstaller, type ShimTarget } from "./cliTool";
+import { cliToolPath, cliToolState, createCliInstaller, launchFor, type ShimTarget } from "./cliTool";
 import { openConsoleIn, signOutConsoleIn, startSession } from "./console";
 import { lookupAccountName } from "./console/accountName";
 import { copyEnvVars } from "./console/envVars";
@@ -63,6 +63,7 @@ import { createPromptAlert, type PromptAlertPort } from "./promptAlert";
 import { createSettingsStore } from "./settingsStore";
 import { allowedFile, allowedTool, createToolSettings, fillPaths, type ToolContext } from "./toolSettings";
 import { createHotkey, type RegisterHotkey } from "./hotkey";
+import { createTools } from "./tools";
 import { createUpdates, noUpdates, type UpdaterPort } from "./updates";
 import {
   createFileSsoCache,
@@ -264,6 +265,23 @@ export function createBackend(opts: BackendOptions): Backend {
     removeCacheCopy: (session) => ssoCache.remove(session),
     notify: () => notify(false),
   });
+  const tools = createTools({
+    mode: opts.mode,
+    env: opts.env,
+    home: opts.home,
+    platform: opts.platform,
+    dataDir,
+    binDir: dirname(toolPath),
+    socket: files.toolsSocket,
+    launch: launchFor(appLaunch, customDataDir),
+    vaultUse,
+    prompts,
+    security,
+    settings,
+    now,
+    onChange: () => notify(false),
+    needsLogin: (service) => notify(true, `connect:${service}`),
+  });
   const openFirefox = opts.openFirefox ?? ((firefox: string, link: string) => openInFirefox(firefox, opts.platform, link));
   const firefoxPath = () => {
     const own = security.now().settings.firefox;
@@ -454,6 +472,7 @@ export function createBackend(opts: BackendOptions): Backend {
     security,
     agents,
     prompts,
+    tools,
     read: async () => ({ profiles: (await loadAwsProfiles()).profiles, meta: await meta.read().catch(() => emptyMeta()) }),
     setExportAs: exporter.setExportAs,
     autoLockChanged: () => {
@@ -475,6 +494,7 @@ export function createBackend(opts: BackendOptions): Backend {
     profiles: profileApi,
     tickets,
     vaultSso,
+    tools,
     hotkey,
     savedHotkey: async () => (await settings.get()).hotkey,
     saveSettings: (update) => settings.save(update),
@@ -485,7 +505,7 @@ export function createBackend(opts: BackendOptions): Backend {
 
   const backend: Backend = {
     async getState() {
-      const [paths, parsed, c, status, keyNeeded, s, cliTool, m, legacyState, sec, importState] = await Promise.all([
+      const [paths, parsed, c, status, keyNeeded, s, cliTool, m, legacyState, sec, importState, toolsState] = await Promise.all([
         awsPaths(),
         loadAwsProfiles(),
         detection.get(),
@@ -497,6 +517,7 @@ export function createBackend(opts: BackendOptions): Backend {
         legacy.state(),
         security.get(),
         findImports(),
+        tools.state(),
       ]);
       const kept = security.now().settings;
       const firefox = firefoxPath();
@@ -547,6 +568,7 @@ export function createBackend(opts: BackendOptions): Backend {
         legacy: legacyState,
         ...importState,
         agents: { ...agents.state(sec), reviewDue: reviewDue(sec, now()) },
+        tools: toolsState,
         cli: c.status,
         configFile: paths.configFile,
         credentialsFile: paths.credentialsFile,
@@ -698,6 +720,7 @@ export function createBackend(opts: BackendOptions): Backend {
       return prompts.answer(id, code);
     },
     ...securityApi,
+    ...tools.api,
     async seenAgentRequests({ ids }) {
       agents.seen(ids);
     },
@@ -740,6 +763,7 @@ export function createBackend(opts: BackendOptions): Backend {
         if (await isServing(files.socket)) throw new AlreadyRunningError();
         // Fixture mode always writes its own command (into the data dir); a real install is only refreshed.
         await cliTool.write(opts.mode !== "fixture").catch(() => false);
+        await tools.start().catch(() => undefined);
         return startIpcServer({ socket: files.socket, tokenFile: files.ipcToken, platform: opts.platform, handle: handleIpc });
       },
       async showRunningCopy() {
@@ -764,6 +788,7 @@ export function createBackend(opts: BackendOptions): Backend {
         vaultUse.stop();
         updates.dispose();
         prompts.cancelKind();
+        tools.dispose();
       },
     },
   };

@@ -50,6 +50,8 @@ export function createVaultUse({ vault, lockAfter, onUnlock, onLock, handoffMs =
     remove: (profile) => ((touched = true), vault.remove(profile)),
     getSso: (session) => ((touched = true), vault.getSso(session)),
     setSso: (session, secret) => ((touched = true), vault.setSso(session, secret)),
+    getTools: () => ((touched = true), vault.getTools()),
+    setTools: (tools) => ((touched = true), vault.setTools(tools)),
     getAgents: () => vault.getAgents(),
     setAgents: (security) => vault.setAgents(security),
   };

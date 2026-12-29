@@ -6,6 +6,7 @@ import type { ConsoleBrowserChoice, RowClick } from "./settings";
 import type { TerminalChoice, TerminalOption } from "./terminal";
 import type { SettingChanges } from "./profileSettings";
 import type { ColourId } from "./colours";
+import type { ToolAsk, ToolsState } from "./tools";
 
 export type ProfileKind =
   | "sso" // IAM Identity Center (sso_session / sso_start_url)
@@ -113,12 +114,16 @@ export interface CliToolState {
 /** The UI shows the oldest one. */
 export interface Prompt {
   id: string;
-  kind: "unlock" | "mfa" | "agent";
+  kind: "unlock" | "mfa" | "agent" | "tool";
   /** The vault profile the credentials are for. Any profile for "agent". */
   profile: string;
   /** "cli": a `credential_process` call (AWS CLI, SDK, terminal); "app": something clicked in this app. */
   requestedBy: "cli" | "app";
   mfaSerial?: string;
+  /** Only for "tool". */
+  tool?: ToolAsk;
+  /** For an "unlock": the CLI tool's command that waits, e.g. "gh-mk pr list". */
+  command?: string;
   /** "app": what the app is doing. "agent": the agent's own words. */
   reason?: string;
   /** e.g. "Claude Code". */
@@ -345,6 +350,7 @@ export interface AppState {
   /** Leapp's profiles waiting to be imported. Not in the AWS files. */
   importProfiles: ProfileSummary[];
   agents: AgentsState;
+  tools: ToolsState;
   cli: CliStatus;
   configFile: string;
   credentialsFile: string;

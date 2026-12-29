@@ -220,6 +220,7 @@ describe("settings", () => {
       awsConfigFile: env.AWS_CONFIG_FILE,
       awsCredentialsFile: env.AWS_SHARED_CREDENTIALS_FILE,
       ownTools: false,
+      toolLogins: {},
     });
     expect(await api.saveSettings({ envShell: "lynx" as never })).toMatchObject({ ok: false, code: "invalid" });
   });

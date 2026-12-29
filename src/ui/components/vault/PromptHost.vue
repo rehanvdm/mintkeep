@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { AppStore } from "../../composables/useAppState";
 import AgentDialog from "./AgentDialog.vue";
 import MfaDialog from "./MfaDialog.vue";
+import ToolDialog from "./ToolDialog.vue";
 import UnlockDialog from "./UnlockDialog.vue";
 
 const props = defineProps<{ store: AppStore }>();
@@ -22,4 +23,5 @@ function cancel() {
   <UnlockDialog :open="unlockOpen" :store="store" :prompt="unlockPrompt" @cancel="cancel" @unlocked="manual = false" />
   <MfaDialog :store="store" :prompt="prompt?.kind === 'mfa' ? prompt : undefined" @cancel="cancel" />
   <AgentDialog :store="store" :prompt="prompt?.kind === 'agent' ? prompt : undefined" @cancel="cancel" />
+  <ToolDialog :store="store" :prompt="prompt?.kind === 'tool' ? prompt : undefined" @cancel="cancel" />
 </template>

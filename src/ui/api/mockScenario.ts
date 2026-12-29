@@ -23,6 +23,9 @@
 //                        otherwise every session starts stopped
 //   ?scoped=off          agents may get a profile's own credentials, a policy is optional (default on)
 //   ?scope=denied        scoping fails: the role has no sts:GetScopedCredentials
+//   ?tools=none          the CLI tools are not set up yet (default: set up, with a GitHub and a Doppler login)
+//   ?tools=failed|downloading|new|refused|unsupported   the download fails / is halfway / set up without a login or a
+//                        command / GitHub no longer accepts the login / this computer can't run them
 //   ?backups=1           dated copies of both AWS files from today exist (the daily reminder shows); copies land in
 //                        window.__mkMock.backups
 //   ?plainrole=1         dev-admin is still a plain role on its vault profile, as in the fixture (default: moved to the
@@ -67,8 +70,10 @@ export interface MockOptions {
   backups?: boolean;
   /** `?remembered=due`: one remembered approval for Claude Code, 40 days old, so the review banner shows. */
   rememberedDue?: boolean;
+  tools?: (typeof TOOLS)[number];
 }
 
+const TOOLS = ["on", "none", "failed", "downloading", "new", "refused", "unsupported"] as const;
 const SCENARIOS: Scenario[] = ["default", "empty", "no-cli", "cli-v1", "warnings", "load-error"];
 
 export function scenarioFromUrl(search: string): MockOptions {
@@ -109,5 +114,6 @@ export function scenarioFromUrl(search: string): MockOptions {
     plainRole: q.get("plainrole") === "1",
     backups: q.get("backups") === "1",
     rememberedDue: q.get("remembered") === "due",
+    tools: TOOLS.find((t) => t === q.get("tools")),
   };
 }

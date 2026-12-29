@@ -13,6 +13,7 @@ import {
 } from "../../shared/agentSecurity";
 import type { AgentGrant } from "../../shared/agents";
 import { exportNameProblem } from "../../shared/exports";
+import type { ServiceId } from "../../shared/tools";
 import type { MfaAnswerResult, OrganiseResult, ProfileSummary, SetExportAsRequest, SetExportAsResult } from "../../shared/types";
 import { isValidAutoLock } from "../../shared/vault";
 import type { AppMeta } from "../meta";
@@ -82,13 +83,13 @@ export function createSecurity(deps: SecurityDeps) {
       await read();
     },
 
-    async ensure(o: { wait: boolean; profile: string; reason?: string; requestedBy?: "cli" | "app" }): Promise<{ ok: true; security: AgentSecurity } | SecurityWait> {
+    async ensure(o: { wait: boolean; profile: string; reason?: string; requestedBy?: "cli" | "app"; command?: string; caller?: string }): Promise<{ ok: true; security: AgentSecurity } | SecurityWait> {
       const known = cached ?? (await load());
       if (known) return { ok: true, security: withUse(known) };
       if (!o.wait) return { ok: false, code: "unlock_needed", message: "The vault is locked, so MintKeep doesn't know the agent rules yet." };
       return use(async () => {
         if ((await deps.vault.status()) !== "unlocked") {
-          const r = await deps.prompts.ask({ kind: "unlock", profile: o.profile, requestedBy: o.requestedBy ?? "cli", ...(o.reason ? { reason: o.reason } : {}) });
+          const r = await deps.prompts.ask({ kind: "unlock", profile: o.profile, requestedBy: o.requestedBy ?? "cli", ...(o.reason ? { reason: o.reason } : {}), ...(o.command ? { command: o.command } : {}), ...(o.caller ? { caller: o.caller } : {}) });
           if (!r.ok) return r;
         }
         const s = await load();
@@ -179,6 +180,7 @@ export interface SecurityApiDeps {
   security: Security;
   agents: { requests(): { id: string; profile: string; caller: string; policy?: string }[]; seen(ids: string[]): void; clearGrants(): void; endWholeGrants(): void };
   prompts: Pick<Prompts, "list" | "answer">;
+  tools: { ruleChanged(service: ServiceId): void };
   read(): Promise<{ profiles: ProfileSummary[]; meta: AppMeta }>;
   setExportAs(req: SetExportAsRequest): Promise<OrganiseResult>;
   autoLockChanged(): void;
@@ -203,6 +205,7 @@ export function createSecurityApi(d: SecurityApiDeps) {
     // Grants made the other way would serve the wrong chats.
     if (r.ok && c.kind === "perChat") d.agents.clearGrants();
     if (r.ok && c.kind === "scopedOnly" && c.on) d.agents.endWholeGrants();
+    if (r.ok && c.kind === "tool") d.tools.ruleChanged(c.service);
     return r;
   }
 

@@ -29,6 +29,19 @@ describe("prompts", () => {
     expect(changes).toEqual([true, false]);
   });
 
+  test("every command of a CLI tool gets its own prompt, and one answer can cover more", async () => {
+    const prompts = createPrompts({ onChange: () => {} });
+    const ask = (run: string, service: "github" | "depot") =>
+      prompts.ask({ kind: "tool", profile: "", requestedBy: "cli", caller: "Claude Code", tool: { run, service, tool: "gh", kind: "run", command: "gh-mk x", folder: "/" } });
+    const [a, b, c] = [ask("1", "github"), ask("2", "github"), ask("3", "depot")];
+    expect(prompts.list()).toHaveLength(3);
+    prompts.resolveWhere((p) => p.tool?.service === "github");
+    expect(await Promise.all([a, b])).toEqual([{ ok: true }, { ok: true }]);
+    expect(prompts.list().map((p) => p.tool?.run)).toEqual(["3"]);
+    prompts.cancel(prompts.list()[0]!.id);
+    expect(await c).toMatchObject({ ok: false });
+  });
+
   test("a failed answer keeps the prompt; cancel and timeout settle it", async () => {
     const prompts = createPrompts({ onChange: () => {}, timeoutMs: 30 });
     let tries = 0;

@@ -28,6 +28,8 @@ export interface AppFiles {
   settings: string;
   meta: string;
   socket: string;
+  /** For the commands of the CLI tools (gh-mk). */
+  toolsSocket: string;
   /** Regenerated on every start. */
   ipcToken: string;
 }
@@ -37,7 +39,17 @@ const MAX_SOCKET_PATH = 100;
 
 export function appFiles(dataDir: string, platform: NodeJS.Platform): AppFiles {
   const id = createHash("sha1").update(dataDir).digest("hex").slice(0, 12);
-  let socket = platform === "win32" ? `\\\\.\\pipe\\mintkeep-${id}` : join(dataDir, "mk.sock");
-  if (platform !== "win32" && Buffer.byteLength(socket) > MAX_SOCKET_PATH) socket = join(tmpdir(), `mintkeep-${id}.sock`);
-  return { vault: join(dataDir, "vault.json"), settings: join(dataDir, "settings.json"), meta: join(dataDir, "meta.json"), socket, ipcToken: join(dataDir, "ipc-token") };
+  const socketAt = (name: string, suffix: string) => {
+    if (platform === "win32") return `\\\\.\\pipe\\mintkeep-${id}${suffix}`;
+    const path = join(dataDir, name);
+    return Buffer.byteLength(path) > MAX_SOCKET_PATH ? join(tmpdir(), `mintkeep-${id}${suffix}.sock`) : path;
+  };
+  return {
+    vault: join(dataDir, "vault.json"),
+    settings: join(dataDir, "settings.json"),
+    meta: join(dataDir, "meta.json"),
+    socket: socketAt("mk.sock", ""),
+    toolsSocket: socketAt("tools.sock", "-tools"),
+    ipcToken: join(dataDir, "ipc-token"),
+  };
 }

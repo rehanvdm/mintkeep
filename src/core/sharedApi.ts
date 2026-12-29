@@ -74,6 +74,7 @@ export interface SharedApiDeps {
   profiles: Pick<ReturnType<typeof createProfileActions>, "lockVault" | "resetVault">;
   tickets: Pick<ReturnType<typeof createTicketStore>, "clear">;
   vaultSso: { clear(): void };
+  tools: { locked(): void; reset(): Promise<void> };
   hotkey: ReturnType<typeof createHotkey>;
   savedHotkey(): Promise<string | null>;
   saveSettings(update: Partial<Settings>): Promise<{ ok: true } | FailureOf<"write_failed">>;
@@ -147,6 +148,7 @@ export function createSharedApi(d: SharedApiDeps) {
       d.tickets.clear();
       d.agents.clearGrants();
       d.vaultSso.clear();
+      d.tools.locked();
       await d.profiles.lockVault();
     },
     async resetVault() {
@@ -154,6 +156,7 @@ export function createSharedApi(d: SharedApiDeps) {
       d.agents.clearGrants();
       d.security.reset();
       d.vaultSso.clear();
+      await d.tools.reset();
       return d.profiles.resetVault();
     },
   } satisfies Partial<Api>;

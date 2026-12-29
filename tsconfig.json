@@ -23,6 +23,6 @@
       "electrobun/view": ["./.hutch/devkit/api/browser/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "scripts/**/*.ts", "video/**/*.ts", "*.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "scripts/**/*.ts", "sandbox/*.ts", "video/**/*.ts", "*.config.ts"],
   "exclude": ["node_modules", "dist", "build", ".hutch"]
 }

@@ -8,7 +8,7 @@ import type { ShowVaultKeyResult, VaultResult, VaultStatus } from "../../shared/
 import { writeFileAtomic } from "../awsConfig/write";
 import { DEFAULT_KDF, deriveKey, newSalt, openVault, parseVaultFile, sealVault, VaultAuthError, VaultFormatError, type KdfParams, type VaultFile, type VaultHeader } from "./crypto";
 import type { KeyStore } from "./keyStore";
-import { lockedError, VAULT_FAILURES, VaultError, vaultFailure, type SsoSecret, type Vault, type VaultSecret } from "./types";
+import { lockedError, VAULT_FAILURES, VaultError, vaultFailure, type SsoSecret, type ToolSecrets, type Vault, type VaultSecret } from "./types";
 
 interface VaultContents {
   version: 1;
@@ -17,6 +17,8 @@ interface VaultContents {
   sso?: Record<string, SsoSecret>;
   /** Older vaults don't have it. */
   agents?: AgentSecurity;
+  /** Older vaults don't have it. */
+  tools?: ToolSecrets;
 }
 
 const RESET_HINT = 'To start a new vault, go to Settings, then Vault, and click "Start a new vault…".';
@@ -51,7 +53,7 @@ export function createFileVault({ path, keyStore, kdf = DEFAULT_KDF }: { path: s
   /** Throws VaultAuthError for a wrong key or a changed file. */
   const decrypt = (key: Buffer, file: VaultFile): VaultContents => {
     const data = JSON.parse(openVault(key, file)) as Partial<VaultContents>;
-    return { version: 1, keys: data.keys ?? {}, sso: data.sso ?? {}, ...(data.agents ? { agents: readSecurity(data.agents) } : {}) };
+    return { version: 1, keys: data.keys ?? {}, sso: data.sso ?? {}, ...(data.agents ? { agents: readSecurity(data.agents) } : {}), ...(data.tools ? { tools: data.tools } : {}) };
   };
 
   const exists = () => access(path).then(
@@ -266,6 +268,14 @@ export function createFileVault({ path, keyStore, kdf = DEFAULT_KDF }: { path: s
     },
     async getAgents() {
       return (await readContents()).agents;
+    },
+    async getTools() {
+      return (await readContents()).tools;
+    },
+    setTools(tools) {
+      return update((d) => {
+        d.tools = { homeKey: tools.homeKey, logins: { ...tools.logins } };
+      });
     },
     async setAgents(security): Promise<VaultResult> {
       try {

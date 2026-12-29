@@ -10,7 +10,6 @@
 // and the password are labelled boxes in one style, no footnotes. "Remember" saves the policy for this
 // profile and agent in the vault: with the vault locked, the password field shows for that too.
 import { computed, nextTick, ref, watch } from "vue";
-import { useEventListener } from "@vueuse/core";
 import { ChevronRight, LoaderCircle, TriangleAlert } from "lucide-vue-next";
 import { checkPolicy, mergePolicies } from "../../../shared/agentPolicy";
 import { GRANT_LABEL, GRANT_MS, grantButtons, type AgentGrant } from "../../../shared/agents";
@@ -20,6 +19,7 @@ import type { Prompt } from "../../../shared/types";
 import { vaultSource } from "../../../shared/vault";
 import type { AppStore } from "../../composables/useAppState";
 import { useBusy } from "../../composables/useBusy";
+import { useEnterAnswer } from "../../composables/useEnterAnswer";
 import { useVaultUnlock } from "../../composables/useVaultUnlock";
 import Button from "../ui/Button.vue";
 import Checkbox from "../ui/Checkbox.vue";
@@ -110,16 +110,10 @@ const keepPrimary = (g: AgentGrant, b: unknown) => {
 const buttons = computed(() => grantButtons(props.prompt?.grantedAs ?? props.store.state.value?.settings.agentDefaultGrant ?? "hour", Boolean(props.prompt?.session)));
 const primary = computed(() => buttons.value.at(-1)!);
 
-// Enter gives the primary answer. The Mac app's WebKit can leave a button without focus, so Enter is caught here
-// too. A focused button, link or field handles its own Enter (the password field submits its form).
-useEventListener(window, "keydown", (e: KeyboardEvent) => {
-  if (!open.value || e.key !== "Enter") return;
-  // A held Enter must not answer the next queued request before it is read.
-  if (e.repeat) return e.preventDefault();
-  if (e.defaultPrevented || (e.target as Element | null)?.closest?.("button, a, input, textarea")) return;
-  e.preventDefault();
-  void allow(primary.value);
-});
+useEnterAnswer(
+  () => open.value,
+  () => void allow(primary.value),
+);
 
 /** Focus the password, or the primary answer, so Enter gives that answer when the dialog comes to the front. */
 function focusDefault(e?: Event) {

@@ -19,7 +19,7 @@ export const LONG_PROMPT_TIMEOUT_MS = 5 * 60_000;
  * unlock for the keys, an MFA code.
  */
 export const PROMPT_CHAIN_MS = 2 * PROMPT_TIMEOUT_MS + 2 * LONG_PROMPT_TIMEOUT_MS;
-export const promptTimeoutMs = (kind: Prompt["kind"]) => (kind === "mfa" || kind === "agent" ? LONG_PROMPT_TIMEOUT_MS : PROMPT_TIMEOUT_MS);
+export const promptTimeoutMs = (kind: Prompt["kind"]) => (kind === "unlock" ? PROMPT_TIMEOUT_MS : LONG_PROMPT_TIMEOUT_MS);
 
 interface Pending {
   prompt: Prompt;
@@ -36,8 +36,8 @@ export function createPrompts({ onChange, timeoutMs }: { onChange: (attention: b
   let seq = 0;
 
   /** One prompt per question. */
-  const keyOf = (p: Pick<Prompt, "kind" | "profile" | "caller" | "chat" | "policy">) =>
-    p.kind === "unlock" ? "unlock" : [p.kind, p.profile, p.caller, p.chat ?? "", p.policy ?? ""].join("\n");
+  const keyOf = (p: Pick<Prompt, "kind" | "profile" | "caller" | "chat" | "policy" | "tool">) =>
+    p.kind === "unlock" ? "unlock" : p.tool ? `tool\n${p.tool.run}` : [p.kind, p.profile, p.caller, p.chat ?? "", p.policy ?? ""].join("\n");
 
   function settle(key: string, outcome: PromptOutcome) {
     const p = pending.get(key);
@@ -77,6 +77,10 @@ export function createPrompts({ onChange, timeoutMs }: { onChange: (attention: b
     },
     resolveKind(kind: Prompt["kind"]) {
       for (const [key, p] of [...pending]) if (p.prompt.kind === kind) settle(key, { ok: true });
+    },
+    /** Another answer covers them too. */
+    resolveWhere(covered: (p: Prompt) => boolean) {
+      for (const [key, p] of [...pending]) if (covered(p.prompt)) settle(key, { ok: true });
     },
     cancel(id: string) {
       for (const [key, p] of [...pending]) if (p.prompt.id === id) settle(key, cancelled);

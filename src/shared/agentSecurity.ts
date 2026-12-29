@@ -2,6 +2,7 @@
 import { DEFAULT_AGENT_RULE, isAgentGrant, isAgentRule, MAX_AGENT_CALLER, type AgentGrant, type AgentRule, type AgentRuleTarget } from "./agents";
 import { checkPolicy, policyCovers, policyGaps, type AgentPolicy, type PolicyGap } from "./agentPolicy";
 import { terminalCommandProblem } from "./terminal";
+import { isServiceId, isToolRule, readToolRules, TOOL_CALLERS, type ServiceId, type ToolCaller, type ToolRule, type ToolRulesByService } from "./tools";
 import type { Result, SettingsUpdate, VaultErrorCode } from "./types";
 import { isValidAutoLock } from "./vault";
 
@@ -50,6 +51,8 @@ export interface AgentSecurity {
   reviewedAt?: number;
   /** Profile name → the name its credentials may be exported under. meta.json has the copy the UI shows. */
   exports: Record<string, string>;
+  /** The rules for the CLI tools. Absent = the defaults. */
+  tools?: ToolRulesByService;
   settings: ProtectedSettings;
 }
 
@@ -60,7 +63,8 @@ export type AgentSecurityChange =
   | { kind: "scopedOnly"; on: boolean }
   | { kind: "perChat"; on: boolean }
   | { kind: "remember"; profile: string; caller: string; policy: string }
-  | { kind: "forget"; id: string };
+  | { kind: "forget"; id: string }
+  | { kind: "tool"; service: ServiceId; caller: ToolCaller; rule: ToolRule };
 
 /** The app settings come through their own requests, which check them first. */
 export type SecurityChange = AgentSecurityChange | { kind: "settings"; set: Partial<ProtectedSettings> } | { kind: "export"; profile: string; name: string };
@@ -85,6 +89,7 @@ export function readSecurity(v: unknown): AgentSecurity {
     return [{ id: r.id, profile: r.profile, caller: r.caller, policy: r.policy, at: r.at, ...(isText(r.usedAt) ? { usedAt: r.usedAt } : {}) }];
   });
   const s = record(d.settings);
+  const tools = readToolRules(d.tools);
   return {
     ...(isAgentRule(d.defaultRule) && d.defaultRule !== DEFAULT_AGENT_RULE ? { defaultRule: d.defaultRule } : {}),
     groups: rules(d.groups),
@@ -94,6 +99,7 @@ export function readSecurity(v: unknown): AgentSecurity {
     remembered,
     ...(typeof d.reviewedAt === "number" ? { reviewedAt: d.reviewedAt } : {}),
     exports: Object.fromEntries(Object.entries(record(d.exports)).filter((e): e is [string, string] => isText(e[1]))),
+    ...(Object.keys(tools).length ? { tools } : {}),
     settings: {
       guardHook: s.guardHook !== false,
       agentDefaultGrant: isAgentGrant(s.agentDefaultGrant) ? s.agentDefaultGrant : DEFAULT_PROTECTED.agentDefaultGrant,
@@ -155,6 +161,9 @@ export function applyChange(sec: AgentSecurity, c: SecurityChange, ctx: { now: n
     }
     case "forget":
       return { ok: true, next: { ...sec, remembered: sec.remembered.filter((r) => r.id !== c.id) } };
+    case "tool":
+      if (!isServiceId(c.service) || !TOOL_CALLERS.includes(c.caller) || !isToolRule(c.rule)) return { ok: false, message: "Pick a rule from the list." };
+      return { ok: true, next: { ...sec, tools: { ...sec.tools, [c.service]: { ...sec.tools?.[c.service], [c.caller]: c.rule } } } };
     case "settings":
       return { ok: true, next: { ...sec, settings: { ...sec.settings, ...c.set } } };
     case "export": {

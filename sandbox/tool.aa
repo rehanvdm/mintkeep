@@ -1,0 +1,29 @@
+abi <abi/4.0>,
+# A CLI. It runs and loads code only from the read-only images. What it starts from any other folder leaves this profile.
+# The folders in the last three rules are the ones that MintKeep can share from the Mac (SHARED in src/core/tools/folders.ts), and the writable ones.
+profile mk-tool flags=(attach_disconnected,mediate_deleted) {
+  capability,
+  network,
+  signal,
+  ptrace peer=mk-tool,
+  unix,
+  dbus,
+  /** rwlk,
+  / r,
+  /{usr,mk,stubs}/** mrix,
+  /opt/tools/** mrix,
+  /{private,Users,Volumes,Applications,Library,nix,tmp,home,var,run,dev,root,srv,mnt,etc}/** Px -> mk-outside,
+  /opt/[^t]** Px -> mk-outside,
+  /opt/t[^o]** Px -> mk-outside,
+}
+# A file from the caller's folder. It can read nothing here. It can only ask MintKeep to start it on the Mac.
+profile mk-outside flags=(attach_disconnected,mediate_deleted) {
+  signal,
+  unix,
+  /mk/guest mrix,
+  /run/exec.sock rw,
+  /dev/{null,tty} rw,
+  /dev/pts/* rw,
+  /proc/[0-9]*/{maps,cgroup,mountinfo} r,
+  /sys/kernel/mm/** r,
+}

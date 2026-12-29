@@ -9,7 +9,7 @@ export interface ConfigEdit<R> {
 /**
  * Temp file + rename in the same folder, so there is never a half-written file. Sets `mode` regardless of the umask.
  */
-export async function writeFileAtomic(target: string, text: string, mode: number): Promise<void> {
+export async function writeFileAtomic(target: string, text: string | Uint8Array, mode: number): Promise<void> {
   await mkdir(dirname(target), { recursive: true, mode: 0o700 });
   const tmp = `${target}.mintkeep-${process.pid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.tmp`;
   try {

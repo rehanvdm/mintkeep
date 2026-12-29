@@ -237,6 +237,11 @@ onChange((e) => {
     focusedAtPrompt = focused;
     showWindow();
   }
+  // From a command in a terminal. The hotkey and the tray show the window themselves.
+  if (e.show?.startsWith("connect:")) {
+    if (!win) pendingShow = e.show;
+    showWindow();
+  }
   refreshTraySoon();
 });
 

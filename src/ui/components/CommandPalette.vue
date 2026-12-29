@@ -40,7 +40,7 @@ const items = computed(() =>
 const sections = computed(() => paletteSections(items.value));
 /** Commands come first, so the items' flat indexes follow them. */
 const commands = computed(() => paletteCommands(query.value, { activeSessions: props.activeSessions ?? 0 }));
-const COMMAND_ICON: Record<PaletteCommandId, Component> = { "stop-all": CircleStop, bookmarks: BookmarkIcon };
+const COMMAND_ICON: Record<PaletteCommandId, Component> = { "stop-all": CircleStop, bookmarks: BookmarkIcon, tools: SquareTerminal };
 const total = computed(() => commands.value.length + items.value.length);
 
 function icon(item: PaletteItem): Component {

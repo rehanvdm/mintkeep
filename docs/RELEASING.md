@@ -98,3 +98,24 @@ from the repository variable of the same name (Settings → Secrets and variable
 Releases can be the host for stable builds: `https://github.com/rehanvdm/mintkeep/releases/latest/download`
 ([Electrobun updates guide](https://docs.electrobun.dev/electrobun/guides/updates/)). Downloads from a private repo
 need a login, so the updater only works with that URL once the repo is public.
+
+## 6. Publish the sandbox
+
+The app downloads the VM for the [CLI tools](CLI_TOOLS.md) from a GitHub release of its own, `sandbox-<version>`. The
+version and the checksums are in `src/core/tools/runtime.json`. Without that release, **Set up** fails.
+
+Do this before you release an app with a new `runtime.json`:
+
+1. Add 1 to `VERSION` in `sandbox/build.ts`, if that version is published already. Published files must not change.
+2. Run `bun run sandbox:build`, then `bun run test:tools`.
+3. Commit `runtime.json`. A second build gives other checksums, so publish the files of this build.
+4. Publish them. `--latest=false` is necessary: the updater and the download page use the latest release.
+
+   ```sh
+   cd .sandbox/dist
+   gh release create sandbox-1 --latest=false --prerelease --title "Sandbox 1" \
+     --notes "The VM for the CLI tools. MintKeep downloads it. Source: sandbox/ in this repository." \
+     krunhost.gz mk.gz base.sqfs gh.sqfs doppler.sqfs depot.sqfs ../dl/linux-*.tar.xz
+   ```
+
+The Linux source goes with it because the kernel in `krunhost` is under GPL-2.0.

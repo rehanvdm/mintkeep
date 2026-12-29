@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "cdhash": "4a2bf20004888fcd24936a99d72e3321cdb400f3",
+  "files": {
+    "krunhost": {
+      "sha256": "b32e1fc35c1125bfd774c37f7fc3859d2dae2fc6b42bea21f2ef7c0a0b012a4f",
+      "size": 13397856,
+      "download": 6874172
+    },
+    "mk": {
+      "sha256": "27d1db22bf3d7d10b43fea9fb1d4f4380cd0591e6c99086d3095ed103f46065b",
+      "size": 3450338,
+      "download": 1463713
+    },
+    "base.sqfs": {
+      "sha256": "ceda07aea0561bdb8aeeeee8005fc53d2d98ca852172ffeb94bdd9ca2cef4e61",
+      "size": 11735040,
+      "download": 11735040
+    },
+    "gh.sqfs": {
+      "sha256": "c7fc2245ae24e5ca8ce9934c81ed771df14da68acc34ed7c0975ba66503e2c9f",
+      "size": 12111872,
+      "download": 12111872
+    },
+    "doppler.sqfs": {
+      "sha256": "74c29b5d663eb9fa871d6623fbb496d0ea15a6ef19b0868124d04b270dab2434",
+      "size": 3997696,
+      "download": 3997696
+    },
+    "depot.sqfs": {
+      "sha256": "f836d531e96f4553edec5695fc72f3d5f6082603996cbf37411150b5221c9877",
+      "size": 19177472,
+      "download": 19177472
+    }
+  },
+  "verity": {
+    "base": "2841:d86772ec0a5a501997e718a901c23b8d9f049ecbbd1f8ecb685a0743115761f1:cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2",
+    "gh": "2933:3ea20c2e8831942c5c42c339d261aa9655fa5f6b7313cea419d2b4cd8d2be567:fb2b7fce0940161406a6aa3e4d8b4aa6104014774ffa665743f8d9704f0eb0ec",
+    "doppler": "967:7fb24c8ff4a30319ccec51932535be42859d9f000bd46575cf1468dfc4ce0d31:c0fc092abf25c4054a3be5c125c4548b1dbfbd5c2890d19d9b184e2b35490dbd",
+    "depot": "4644:1210af3641c4c9c2c6592de7949d32fccdf5a53187521106f04b7fd722fb0e7d:ba0465f49ae13d97b28eb70a177528f460656aced7699ff1db1fddfdba8eca1e"
+  },
+  "tools": {
+    "gh": "2.108.0",
+    "doppler": "3.77.1",
+    "depot": "2.103.55"
+  }
+}

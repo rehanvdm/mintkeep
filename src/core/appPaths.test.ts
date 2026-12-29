@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { appDataDir, defaultDataDir, isCustomDataDir } from "./appPaths";
+import { appDataDir, appFiles, defaultDataDir, isCustomDataDir } from "./appPaths";
 import { cliToolPath, launchFor } from "./cliTool";
 
 // These expect macOS / Linux paths, which node:path only produces on those hosts.
@@ -22,6 +22,13 @@ describe("data folder", () => {
     expect(cliToolPath({}, "darwin", "/Users/u")).toBe("/Users/u/.local/bin/mintkeep");
     expect(cliToolPath({}, "darwin", "/Users/u", "/tmp/mk")).toBe("/tmp/mk/bin/mintkeep");
     expect(cliToolPath({ MINTKEEP_BIN_DIR: "/b" }, "darwin", "/Users/u", "/tmp/mk")).toBe("/b/mintkeep");
+  });
+
+  posixTest("the two sockets are in the data folder, or in the temp folder when the path is too long", () => {
+    expect(appFiles("/tmp/mk", "darwin")).toMatchObject({ socket: "/tmp/mk/mk.sock", toolsSocket: "/tmp/mk/tools.sock" });
+    const long = appFiles(`/tmp/${"x".repeat(100)}`, "darwin");
+    expect(long.toolsSocket.length).toBeLessThan(104);
+    expect(long.toolsSocket).not.toBe(long.socket);
   });
 
   test("the tool starts the right copy: `open -n --env` on macOS, the launcher inherits the variable elsewhere", () => {

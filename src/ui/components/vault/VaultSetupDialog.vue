@@ -21,7 +21,7 @@ const gate = ref<InstanceType<typeof VaultGateForm>>();
   <Modal
     v-model:open="open"
     title="Create your vault"
-    description="MintKeep keeps this setting in the vault, so an agent can't change it."
+    description="MintKeep keeps your logins and settings in the vault, so an agent can't read or change them."
     class="w-[min(560px,calc(100vw-32px))]"
     persistent
     data-testid="vault-setup-dialog"

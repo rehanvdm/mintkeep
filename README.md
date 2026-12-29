@@ -14,8 +14,9 @@ Free and open source, for macOS, Windows and Linux.
 - **Console in one click.** Open each account in its own Firefox container, and bookmark console pages.
 - **Every kind of profile.** IAM Identity Center (SSO), IAM users with MFA, and roles.
 - **Agents ask first.** Claude Code, Codex and other agents get temporary credentials for only what you approve.
+- **Other CLIs too.** Run `gh`, `git`, `doppler` and `depot` with a login that stays in the vault ([macOS](https://mintkeep.dev/docs/cli-tools/)).
 - **Import and export.** Import from aws-vault, Granted, Leapp or CloudGlance. Export plain AWS files if you leave.
-- **No account, no tracking.** The app talks to AWS and checks for updates.
+- **No account, no tracking.** The app talks to AWS and the services you connect, and checks for updates.
 
 ![The profile list. Three agents have access to prod-admin, each with a time limit.](website/src/assets/agent-grant.png)
 
@@ -49,6 +50,7 @@ bun run check:fast    # typecheck, lint, unit and component tests
 ```
 
 - [Testing](docs/TESTING.md)
+- [CLI tools and their sandbox](docs/CLI_TOOLS.md)
 - [Releasing](docs/RELEASING.md)
 - [Security design decisions](docs/architectural-design-records)
 

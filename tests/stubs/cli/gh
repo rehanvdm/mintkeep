@@ -1,0 +1,5 @@
+#!/bin/sh
+# The user's own gh in fixture mode, with a made-up login. Only what "Move the login" needs.
+[ "$*" = "auth token --hostname github.com" ] && echo ghp_FIXTUREfixtureFIXTUREfixture00000001 && exit 0
+echo "stub gh: not in the stub: $*" >&2
+exit 1

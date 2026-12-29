@@ -5,6 +5,7 @@ import { defaultEnvShell, isEnvShell, type EnvShell } from "../shared/envVars";
 import { isConsoleBrowser, isHotkey, isRowClick, type ConsoleBrowserChoice, type RowClick } from "../shared/settings";
 import { isTerminalChoice, type TerminalChoice } from "../shared/terminal";
 import { isImportSource } from "../shared/imports";
+import { isServiceId, type ServiceId, type ServiceLogin } from "../shared/tools";
 import type { ImportSource } from "../shared/types";
 import { writeFileAtomic } from "./awsConfig/write";
 
@@ -36,6 +37,8 @@ export interface Settings {
   /** Dock icon on macOS, window title elsewhere. */
   promptBadge: boolean;
   consoleBrowser: ConsoleBrowserChoice;
+  /** Who each CLI tool's login is, to show while the vault is locked. The token itself is in the vault. */
+  toolLogins: Partial<Record<ServiceId, ServiceLogin>>;
 }
 
 export const defaultSettings = (platform: string): Settings => ({
@@ -57,11 +60,21 @@ export const defaultSettings = (platform: string): Settings => ({
   promptSound: true,
   promptBadge: true,
   consoleBrowser: "ask",
+  toolLogins: {},
 });
 
 const pathOrNull = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 const importSources = (v: unknown) => (Array.isArray(v) ? v.filter(isImportSource) : []);
+
+function toolLogins(v: unknown): Settings["toolLogins"] {
+  if (!v || typeof v !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(v as Record<string, Partial<ServiceLogin> | null>).flatMap(([id, l]) =>
+      isServiceId(id) && typeof l?.at === "string" ? [[id, { at: l.at, ...(typeof l.who === "string" ? { who: l.who } : {}) }]] : [],
+    ),
+  );
+}
 
 /** Anything missing or invalid falls back to its default. */
 export async function readSettings(path: string, platform: string): Promise<Settings> {
@@ -93,6 +106,7 @@ export async function readSettings(path: string, platform: string): Promise<Sett
     promptBadge: data.promptBadge !== false,
     // Up to 0.1.6, `firefoxRemindAt: null` was "Don't remind me" to set up Firefox.
     consoleBrowser: isConsoleBrowser(data.consoleBrowser) ? data.consoleBrowser : data.firefoxRemindAt === null ? "default" : d.consoleBrowser,
+    toolLogins: toolLogins(data.toolLogins),
   };
 }
 

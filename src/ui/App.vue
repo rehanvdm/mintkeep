@@ -10,6 +10,7 @@ import { importLabel, withImportRows } from "../shared/imports";
 import { NO_ORGANISATION, type Organisation } from "../shared/profileListing";
 import { opensInFirefox } from "../shared/settings";
 import { blockedRequests } from "../shared/agents";
+import type { ServiceId } from "../shared/tools";
 import { useApi } from "./api";
 import { profileColours } from "../core/meta";
 import { useAppState } from "./composables/useAppState";
@@ -52,6 +53,8 @@ import type { ProfileAction } from "./components/ProfileRow.vue";
 import BookmarkDialog, { type BookmarkDraft } from "./components/bookmarks/BookmarkDialog.vue";
 import ClipboardNotice from "./components/bookmarks/ClipboardNotice.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
+import ConnectToolDialog from "./components/tools/ConnectToolDialog.vue";
+import ToolsView from "./components/tools/ToolsView.vue";
 import type { SettingsPage } from "./components/settings/pages";
 import ImportLegacyDialog from "./components/legacy/ImportLegacyDialog.vue";
 import LegacyNotice from "./components/legacy/LegacyNotice.vue";
@@ -67,6 +70,23 @@ const api = useApi();
 const store = useAppState(api);
 const { state, loading, loadError, opening, starting, refresh, openConsole } = store;
 const now = useNow();
+
+const VIEWS = [
+  { id: "aws", label: "AWS" },
+  { id: "tools", label: "CLI tools" },
+] as const;
+const view = ref<(typeof VIEWS)[number]["id"]>("aws");
+const connectOpen = ref(false);
+const connectService = ref<ServiceId>("github");
+function connectTool(service: ServiceId) {
+  view.value = "tools";
+  connectService.value = service;
+  connectOpen.value = true;
+}
+/** Only a Mac can run the CLI tools. An old Mac shows why it can't. */
+const hasTools = computed(() => isMac || !state.value?.tools.unsupported);
+/** A service refused its login. */
+const toolsAttention = computed(() => Object.values(state.value?.tools.logins ?? {}).some((l) => l.refused));
 
 const addOpen = ref(false);
 const editOpen = ref(false);
@@ -254,6 +274,7 @@ const modeLabel = computed(() => (state.value ? MODE_LABEL[state.value.mode] : "
 const liveSessions = computed(() => (state.value?.sessions ?? []).filter((s) => Date.parse(s.expiresAt) > now.value).map((s) => s.profile));
 function paletteCommand(id: PaletteCommandId) {
   if (id === "bookmarks") openSettings("bookmarks");
+  else if (id === "tools") view.value = "tools";
   else if (liveSessions.value.length) void store.stopSessions(liveSessions.value);
 }
 
@@ -264,6 +285,7 @@ onMounted(async () => {
 
 api.onChange((e) => {
   if (e.show === "palette" && !paletteOpen.value) openPalette();
+  if (e.show?.startsWith("connect:")) connectTool(e.show.slice("connect:".length) as ServiceId);
   if (e.show === "unlock" && state.value?.vault.status === "locked") unlockOpen.value = true;
 });
 
@@ -309,6 +331,25 @@ useEventListener(window, "keydown", (e: KeyboardEvent) => {
           {{ state.settings.dataDir.split(/[\\/]/).filter(Boolean).pop() }}
         </span>
       </div>
+      <nav v-if="hasTools" class="flex shrink-0 items-center gap-0.5" aria-label="Views">
+        <button
+          v-for="v in VIEWS"
+          :key="v.id"
+          type="button"
+          :class="
+            cn(
+              'relative h-7 rounded-md px-2.5 text-[13px] whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40',
+              view === v.id && 'bg-accent font-medium text-foreground',
+            )
+          "
+          :aria-current="view === v.id ? 'page' : undefined"
+          :data-testid="`view-${v.id}`"
+          @click="view = v.id"
+        >
+          {{ v.label }}
+          <span v-if="v.id === 'tools' && toolsAttention" class="absolute top-1 right-1 size-1.5 rounded-full bg-amber-500" data-testid="view-tools-attention" />
+        </button>
+      </nav>
       <button
         class="mx-auto flex h-8 w-full max-w-sm min-w-40 items-center gap-2 rounded-md border border-input bg-card pr-1.5 pl-2.5 text-[13px] text-muted-foreground shadow-xs outline-none hover:border-ring/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
         aria-label="Open command palette"
@@ -410,6 +451,8 @@ useEventListener(window, "keydown", (e: KeyboardEvent) => {
           <p class="selectable mt-2 text-[13px] text-muted-foreground">{{ loadError }}</p>
           <Button class="mt-4" variant="outline" @click="refresh()">Try again</Button>
         </div>
+
+        <ToolsView v-else-if="state && view === 'tools'" :store="store" :now="now" @connect="connectTool" @unlock="unlockOpen = true" />
 
         <template v-else-if="state">
           <CliNotice :cli="state.cli" />
@@ -526,6 +569,7 @@ useEventListener(window, "keydown", (e: KeyboardEvent) => {
       :count="groupDialog.count.value"
       @created="groupDialog.created"
     />
+    <ConnectToolDialog v-model:open="connectOpen" :store="store" :service="connectService" />
     <ChangePasswordDialog v-model:open="passwordOpen" :store="store" />
     <ShowVaultKeyDialog v-model:open="showKeyOpen" :store="store" />
     <ChangeVaultKeyDialog v-model:open="changeKeyOpen" :store="store" />

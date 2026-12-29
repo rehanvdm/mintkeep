@@ -3,7 +3,7 @@ title: Security
 description: What MintKeep stores, how the vault is encrypted, and what it does not protect against.
 ---
 
-MintKeep keeps your access keys and SSO sign-ins in one encrypted file. Temporary credentials stay in memory. By default, MintKeep writes no secret to disk in plain text.
+MintKeep keeps your access keys, SSO sign-ins and CLI logins in one encrypted file. Temporary credentials stay in memory. By default, MintKeep writes no secret to disk in plain text.
 
 ## What is stored where
 
@@ -11,6 +11,7 @@ MintKeep keeps your access keys and SSO sign-ins in one encrypted file. Temporar
 |---|---|---|
 | Access keys | Vault (`vault.json`) | Encrypted |
 | SSO sign-ins (refresh tokens) | Vault | Encrypted |
+| Logins of the [CLI tools](/docs/cli-tools/), such as a GitHub token | Vault | Encrypted |
 | Agent rules, and settings that could give an agent credentials | Vault | Encrypted |
 | Vault key | OS vault | Your OS login |
 | Vault password | Nowhere | You type it to unlock |
@@ -34,18 +35,18 @@ A copy of `vault.json` is useless without the vault key, even with a short passw
 If the OS vault can't give the key, MintKeep asks you for it. If the OS vault can't store it, MintKeep keeps it in memory until it quits.
 
 :::danger
-Nobody can recover a lost password or vault key. **Settings → Vault → Lost the password or vault key?** starts a new, empty vault. The access keys, SSO sign-ins and agent rules in the old vault are lost.
+Nobody can recover a lost password or vault key. **Settings → Vault → Lost the password or vault key?** starts a new, empty vault. The access keys, SSO sign-ins, CLI logins and agent rules in the old vault are lost.
 :::
 
 ## When the vault locks
 
 Pick when the vault locks in **Settings → Vault → Lock the vault**:
 
-- **After each use**. The temporary credentials and SSO sign-ins that you used stay in memory. MintKeep asks for the password again when it needs an access key.
+- **After each use**. The temporary credentials and SSO sign-ins that you used stay in memory. CLI logins stay for 1 hour. MintKeep asks for the password again when it needs an access key.
 - **After 1, 6 or 12 hours** (12 is the default), counted from the unlock, also while you use it.
 - **When you quit**.
 
-A lock by hand or after a set time also forgets the temporary credentials and SSO sign-ins in memory, and ends every agent's access. With "After each use", click **Settings → Vault → Forget sessions** to do the same.
+A lock by hand or after a set time also forgets the temporary credentials, SSO sign-ins and CLI logins in memory, and ends every agent's access. With "After each use", click **Settings → Vault → Forget sessions** to do the same.
 
 ## Files with plain secrets
 
@@ -90,7 +91,7 @@ You choose the balance between security and the number of prompts:
 
 ## Network
 
-MintKeep has no account and no tracking. The app talks to AWS and checks for updates.
+MintKeep has no account and no tracking. The app talks to AWS and checks for updates. If you set up the [CLI tools](/docs/cli-tools/), it downloads them from GitHub and talks to the services that you connect.
 
 ## Report a vulnerability
 

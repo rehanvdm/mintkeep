@@ -136,7 +136,7 @@ export function paletteSections(items: PaletteItem[]): { title: string; items: {
   return out;
 }
 
-export type PaletteCommandId = "bookmarks" | "stop-all";
+export type PaletteCommandId = "bookmarks" | "stop-all" | "tools";
 
 export interface PaletteCommand {
   id: PaletteCommandId;
@@ -148,6 +148,7 @@ export interface PaletteCommand {
 const COMMANDS: { id: PaletteCommandId; title: string; words: string }[] = [
   { id: "stop-all", title: "Stop all sessions", words: "stop all sessions active credentials end" },
   { id: "bookmarks", title: "Manage bookmarks…", words: "manage bookmarks edit delete" },
+  { id: "tools", title: "CLI tools", words: "cli tools gh git github doppler depot sandbox login" },
 ];
 
 /** None for an empty query: the palette is for profiles. */

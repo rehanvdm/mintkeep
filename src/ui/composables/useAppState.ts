@@ -8,6 +8,7 @@ import { sourceRoot, ssoTarget } from "../../shared/vault";
 import { profileGroup } from "../../shared/profileListing";
 import { emptyMeta, planSetCollapsed } from "../../core/meta";
 import type { HelpLink } from "../../shared/links";
+import type { ServiceId, ToolGrant } from "../../shared/tools";
 import type {
   FilePurpose,
   ImportSource,
@@ -171,6 +172,20 @@ export function useAppState(api: Api) {
     return toastFailure(await act(() => api.copyAgentText({ text, ...(guard === false ? { guard } : {}) }), "clipboard_failed", false), `Couldn't copy ${what}`);
   }
   const agentText = (text: AgentText, guard?: boolean) => act(() => api.agentText({ text, ...(guard === false ? { guard } : {}) }), "invalid", false);
+  const setUpTools = () => act(() => api.setUpTools(), "failed");
+  async function removeTools() {
+    toastFailure(await act(async () => (await api.removeTools(), { ok: true as const }), "failed"), "Couldn't remove the CLI tools");
+  }
+  const connectTool = (service: ServiceId, token: string) => kept(() => act(() => api.connectTool({ service, token }), "write_failed"));
+  const moveToolLogin = (service: ServiceId) => kept(() => act(() => api.moveToolLogin({ service }), "write_failed"));
+  const disconnectTool = (service: ServiceId) => act(() => api.disconnectTool({ service }), "write_failed");
+  const answerToolPrompt = (id: string, grant: ToolGrant) => act(() => api.answerToolPrompt({ id, grant }), "not_found");
+  async function endToolGrant(id: string) {
+    toastFailure(await act(async () => (await api.endToolGrant({ id }), { ok: true as const }), "failed"), "Couldn't end the access");
+  }
+  async function stopToolVm() {
+    toastFailure(await act(async () => (await api.stopToolVm(), { ok: true as const }), "failed"), "Couldn't stop the sandbox");
+  }
   const changeVaultPassword = (current: string, next: string) => act(() => api.changeVaultPassword({ current, next }), "write_failed");
   const changeVaultKey = (password: string, vaultKey: string) => act(() => api.changeVaultKey({ password, vaultKey }), "write_failed");
   const importAccessKeys = (profile: string) => act(() => api.importAccessKeys({ profile }), "write_failed");
@@ -520,6 +535,14 @@ export function useAppState(api: Api) {
     copyAgentText,
     agentText,
     cancelPrompt,
+    setUpTools,
+    removeTools,
+    connectTool,
+    moveToolLogin,
+    disconnectTool,
+    answerToolPrompt,
+    endToolGrant,
+    stopToolVm,
     installCliTool,
     changeVaultPassword,
     changeVaultKey,

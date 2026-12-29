@@ -20,6 +20,8 @@
     "test:unit": "bun test --timeout 20000 src/core src/shared src/cli src/agent scripts",
     "test:component": "vitest run",
     "test:e2e": "playwright test",
+    "test:tools": "bun scripts/testTools.ts",
+    "sandbox:build": "bun sandbox/build.ts",
     "test:hooks": "bash .claude/hooks/test-block-aws-secrets.sh",
     "smoke": "bun scripts/smoke.ts",
     "check:secrets": "bun scripts/checkSecrets.ts",

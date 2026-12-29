@@ -7,6 +7,10 @@ export const HELP_LINKS = {
   "firefox-container-addon": "https://addons.mozilla.org/firefox/addon/open-url-in-container/",
   "firefox-containers": "https://addons.mozilla.org/firefox/addon/multi-account-containers/",
   docs: "https://mintkeep.dev/docs/",
+  "tools-docs": "https://mintkeep.dev/docs/cli-tools/",
+  "github-token": "https://github.com/settings/tokens/new?description=MintKeep&scopes=repo,read:org,workflow,gist",
+  "doppler-token": "https://dashboard.doppler.com/workplace",
+  "depot-token": "https://depot.dev/settings",
   "new-issue": `${ISSUES_URL}/new`,
 } as const;
 

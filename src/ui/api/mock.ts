@@ -8,6 +8,7 @@
 // window.__mkMock.requestAgentAccess("prod-admin", "reason", "Claude Code", policy?, agentSession?, sessionName?) plays `mintkeep request`
 // (with a policy if given); its result ("ready", "reused" or the error code) lands in window.__mkMock.agentResults.
 // window.__mkMock.guardBlocked({ kind: "print", caller: "Claude Code", tool: "Bash", what: "…" }) plays a guard block.
+// window.__mkMock.runTool({ tool: "gh", args: ["pr", "create"], caller: "Claude Code", kind: "change" }) plays a CLI tool: see mockTools.ts.
 // Settings → Agents' copied texts (setup prompts, skill, MCP config, …) land in window.__mkMock.copied.
 import configFixture from "../../../tests/fixtures/aws-config?raw";
 import credentialsFixture from "../../../tests/fixtures/aws-credentials?raw";
@@ -67,6 +68,7 @@ import { createMockImports, importsConfig } from "./mockImports";
 import type { MockLog } from "./mockLog";
 import { MOCK_CHOSEN, MOCK_CONFIG_FILE, MOCK_CREDENTIALS_FILE, MOCK_DATA_DIR, MOCK_FOUND, MOCK_TERMINALS, MOCK_TEST_DATA_DIR, MOCK_TOOL, mockAwsFileProblem, mockToolProblem, roleInVault } from "./mockMachine";
 import { createMockBrowser } from "./mockBrowser";
+import { createMockTools } from "./mockTools";
 import type { MockOptions } from "./mockScenario";
 
 
@@ -103,6 +105,8 @@ export function createMockApi(opts: MockOptions = {}): Api {
     guardBlocked: (block) => agents.recordBlock(block),
     agentResults: [],
     cliResults: [],
+    runTool: () => undefined,
+    toolResults: [],
     clipboard: opts.clipboard ?? "",
     metaText:
       opts.noBookmarks || scenario === "empty"
@@ -188,6 +192,8 @@ export function createMockApi(opts: MockOptions = {}): Api {
     onChange: () => notify(false),
     ...(hasVault ? { initial: securitySeed } : {}),
   });
+
+  const tools = createMockTools({ scenario: opts.tools ?? (scenario === "empty" ? "none" : "on"), log, delay, prompts, vaultUse, security, notify: () => notify(false), needsLogin: (service) => listeners.forEach((l) => l({ attention: true, show: `connect:${service}` })) });
 
   const tokens = new Map<string, CachedToken>();
   const tokenKey = (k: TokenKey) => ("session" in k ? `session:${k.session}` : `url:${k.startUrl}`);
@@ -418,6 +424,7 @@ export function createMockApi(opts: MockOptions = {}): Api {
       legacy: await legacy.state(),
       ...(await imports.state()),
       agents: { ...agents.state(sec), reviewDue: reviewDue(sec, Date.now()) },
+      tools: tools.state(),
       cli: cliStatus(),
       ...awsPaths(),
       awsBackups: copies.reminded(),
@@ -432,6 +439,7 @@ export function createMockApi(opts: MockOptions = {}): Api {
     security,
     agents: { requests: () => agents.requests(), seen: (ids) => agents.seen(ids), clearGrants: () => agents.clearGrants(), endWholeGrants: () => agents.endWholeGrants() },
     prompts,
+    tools,
     read: async () => ({ profiles: parsed().profiles, meta: await meta.read() }),
     setExportAs: (req) => exporter.setExportAs(req),
     autoLockChanged: () => {
@@ -491,6 +499,7 @@ export function createMockApi(opts: MockOptions = {}): Api {
     profiles: profileActions,
     tickets,
     vaultSso,
+    tools,
     hotkey,
     savedHotkey: async () => settings.hotkey,
     saveSettings: async (update) => {
@@ -724,6 +733,7 @@ export function createMockApi(opts: MockOptions = {}): Api {
       return legacy.dismissLegacy();
     },
     ...copies.api,
+    ...tools.api,
     async previewImport(req) {
       log.calls.push(`previewImport:${req.source}`);
       await sleep(delay);

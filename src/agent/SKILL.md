@@ -122,6 +122,10 @@ mintkeep do save_bookmark '{"name":"Prod logs","url":"https://console.aws.amazon
 
 Only the user can do these, in the MintKeep window: anything that needs the vault password or vault key (unlock, Settings → Vault), access keys, MFA codes, the agent rules and switches in Settings → Agents, and the app's settings. When no action does what the user wants, tell them they can do it in the MintKeep window, or open an issue at https://github.com/rehanvdm/mintkeep/issues to ask for it.
 
+## 8. gh, git, doppler and depot
+
+When `gh-mk`, `git-mk`, `doppler-mk` or `depot-mk` is on the PATH, use it in place of `gh`, `git` (for GitHub remotes), `doppler` or `depot`, with the same arguments. MintKeep runs it with the user's login, and can ask them before a change or a secret. The command then waits up to 5 minutes, so tell the user to look at MintKeep. An error that starts with `mintkeep:` (exit code 77 when the command did not start) means that it was refused: tell the user, and don't try it another way, such as with the plain command, a token or `curl`.
+
 ## Never
 
 - Never print, export, copy or log credentials: no `aws configure export-credentials`, `aws configure get` of keys, `aws sts get-session-token` / `assume-role` / `get-federation-token` / `get-scoped-credentials`, `aws sso get-role-credentials`, `mintkeep credential-process`, `printenv` / `env` of `AWS_*` secrets, or reading the files in `~/.aws` (the config, the credentials, the token caches; `mintkeep profiles --json` has what you need). Whatever you print ends up in the transcript.

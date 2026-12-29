@@ -1,5 +1,6 @@
 // Browser-safe (no Node imports), so the UI mock can implement it.
 import type { AgentSecurity } from "../../shared/agentSecurity";
+import type { ServiceId } from "../../shared/tools";
 import type { FailureOf, ShowVaultKeyResult, VaultErrorCode, VaultResult, VaultStatus } from "../../shared/types";
 
 /** Never logged. Sent to the UI only by the eye in Edit profile, with the vault unlocked. */
@@ -20,6 +21,13 @@ export interface SsoSecret {
   /** ISO 8601, about 90 days. */
   registrationExpiresAt: string;
   refreshToken?: string;
+}
+
+/** The logins of the CLI tools. Never logged, never sent to the UI. */
+export interface ToolSecrets {
+  /** Hex, 256 bits. Encrypts the CLIs' own settings folders. */
+  homeKey: string;
+  logins: Partial<Record<ServiceId, string>>;
 }
 
 export class VaultError extends Error {
@@ -60,6 +68,10 @@ export interface Vault {
   getAgents(): Promise<AgentSecurity | undefined>;
   /** The vault must be unlocked. */
   setAgents(security: AgentSecurity): Promise<VaultResult>;
+  /** undefined when none were saved. Throws VaultError("locked") when locked. */
+  getTools(): Promise<ToolSecrets | undefined>;
+  /** Throws VaultError("locked") when locked, or a write error. */
+  setTools(tools: ToolSecrets): Promise<void>;
 }
 
 export const lockedError = () => new VaultError("locked", "The vault is locked.");
