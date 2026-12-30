@@ -47,6 +47,17 @@ describe("AgentDialog", () => {
     expect([...all("agent-policy-resource")[0]!.querySelectorAll('[class*="amber"]')].map((e) => e.textContent)).toEqual(["*", "*"]);
   });
 
+  it("marks the verb of an allowed action that can change something, not of a denied one", async () => {
+    const Resource = "arn:aws:s3:::logs/a";
+    await setup(
+      { vault: "none" },
+      { Version: "2012-10-17", Statement: [{ Effect: "Allow", Action: ["s3:GetObject", "s3:DeleteObject"], Resource }, { Effect: "Deny", Action: "s3:PutObject", Resource }] },
+    );
+    const text = (id: string) => [...document.querySelectorAll(`[data-testid="${id}"]`)].map((e) => e.textContent);
+    expect(text("agent-policy-action")).toEqual(["s3:GetObject", "s3:DeleteObject", "s3:PutObject"]);
+    expect(text("agent-policy-verb")).toEqual(["Delete"]);
+  });
+
   it("ignores a held Enter", async () => {
     await setup({ vault: "unlocked" });
     expect(document.querySelector('[data-testid="agent-remember"]')).not.toBeNull();

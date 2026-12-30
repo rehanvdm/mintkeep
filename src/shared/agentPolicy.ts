@@ -46,6 +46,21 @@ const TOP_KEYS = new Set(["Version", "Id", "Statement"]);
 const ACTION = /^(?:\*|[a-z0-9][a-z0-9-]*:[A-Za-z0-9*?]+)$/;
 export const hasWildcard = (s: string) => /[*?]/.test(s);
 
+/**
+ * Any other verb counts as one that can change something, so a new AWS verb is marked too. Not here, as some of their
+ * actions do: Test (elasticache:TestFailover), Verify (ses:VerifyEmailIdentity), Check (license-manager:CheckInLicense).
+ * shortcut: goes by the verb, so the few Get actions AWS lists as writes (sts:GetFederationToken) aren't marked; use
+ * AWS's service reference (servicereference.us-east-1.amazonaws.com) if that matters.
+ */
+const READ_VERB =
+  /^(?:Batch|Admin|PartiQL)?(?:Get|GET|HEAD|OPTIONS|Head|List|Describe|Read|View|Query|Scan|Search|Select|Filter|Lookup|Validate|Simulate|Preview|Estimate|Decrypt)(?![a-z])/;
+
+/** The part of an action that can change something: "s3:DeleteObject" → "Delete". "" when it only reads. */
+export function mutatingVerb(action: string): string {
+  const name = action.slice(action.indexOf(":") + 1);
+  return READ_VERB.test(name) ? "" : /^(?:Batch|Admin|PartiQL)?[A-Z]*[a-z]*/.exec(name)![0];
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** undefined = neither a string nor a non-empty list of strings. */

@@ -66,6 +66,22 @@ test("wildcard actions: marked with a note; Allow lets them through; Deny tells 
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready", "bad_policy"]);
 });
 
+test("actions that can change something have their verb marked; a denied one doesn't", async ({ page }, info) => {
+  await load(page);
+  await ask(
+    page,
+    "prod-admin",
+    "Replace the broken config file and clear the old lock",
+    doc(
+      { Effect: "Allow", Action: ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "kms:Decrypt", "dynamodb:BatchWriteItem"], Resource: `${LOGS}/app/config.json` },
+      { Effect: "Deny", Action: "s3:DeleteObject", Resource: `${LOGS}/audit/*` },
+    ),
+  );
+  const d = page.getByTestId("agent-dialog");
+  await expect(d.getByTestId("agent-policy-verb")).toHaveText(["Put", "Delete", "BatchWrite"]);
+  await shot(page, info, "agent-prompt-mutating");
+});
+
 test("asking for more: what's new first, what it has folded; a yes covers both", async ({ page }, info) => {
   await load(page);
   await ask(page, "prod-admin", "Read last month's app logs", READ);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkPolicy, MAX_POLICY_CHARS, mergePolicies, patternCovers, policyCovers, type AgentPolicy } from "./agentPolicy";
+import { checkPolicy, MAX_POLICY_CHARS, mergePolicies, mutatingVerb, patternCovers, policyCovers, type AgentPolicy } from "./agentPolicy";
 
 const allow = (Action: unknown, Resource: unknown, extra: Record<string, unknown> = {}) => ({ Effect: "Allow", Action, Resource, ...extra });
 const doc = (...Statement: unknown[]) => ({ Version: "2012-10-17", Statement });
@@ -141,4 +141,21 @@ describe("policyCovers / mergePolicies", () => {
     const big = (c: string) => policy(doc(allow("s3:GetObject", `arn:aws:s3:::${c.repeat(1200)}`)));
     expect(mergePolicies(big("a"), big("b"))).toBeUndefined();
   });
+});
+
+test("mutatingVerb: the verb of an action that can change something; empty when it only reads", () => {
+  const verbs = (xs: string[]) => xs.map(mutatingVerb);
+  expect(verbs(["s3:DeleteObject", "s3:PutObject", "dynamodb:BatchWriteItem", "cognito-idp:AdminDeleteUser", "dynamodb:PartiQLDelete", "apigateway:DELETE"])).toEqual([
+    "Delete",
+    "Put",
+    "BatchWrite",
+    "AdminDelete",
+    "PartiQLDelete",
+    "DELETE",
+  ]);
+  // Verbs it doesn't know, or that only start like a read, are marked. IAM ignores case.
+  expect(verbs(["sts:AssumeRole", "license-manager:CheckoutLicense", "s3:deleteobject"])).toEqual(["Assume", "Checkout", "deleteobject"]);
+  // These sound like reads, but change something.
+  expect(verbs(["elasticache:TestFailover", "ses:VerifyEmailIdentity", "license-manager:CheckInLicense"])).toEqual(["Test", "Verify", "Check"]);
+  expect(verbs(["s3:GetObject", "s3:ListBucket", "ec2:DescribeInstances", "dynamodb:BatchGetItem", "logs:FilterLogEvents", "kms:Decrypt", "apigateway:GET"]).join("")).toBe("");
 });

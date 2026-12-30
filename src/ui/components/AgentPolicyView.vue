@@ -2,7 +2,7 @@
 // Allow is implied: only Deny gets a badge. Copy goes by id, so the app copies its own text.
 import { computed, ref } from "vue";
 import { Braces, Copy } from "lucide-vue-next";
-import { checkPolicy, hasWildcard, type PolicyStatement } from "../../shared/agentPolicy";
+import { checkPolicy, hasWildcard, mutatingVerb, type PolicyStatement } from "../../shared/agentPolicy";
 import type { AppStore } from "../composables/useAppState";
 import { TONE } from "@/lib/tones";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,14 @@ const BRANCH =
   "relative leading-[18px] before:absolute before:top-[9px] before:-left-[13px] before:w-2 before:border-t before:border-foreground/30 after:absolute after:top-0 after:-left-[13px] after:h-[9px] after:border-l after:border-foreground/30 not-last:after:h-full";
 
 const servicePrefix = (action: string) => action.slice(0, action.indexOf(":") + 1);
+
+/** The verb is marked when an Allow lets it change something. */
+const actionParts = (s: PolicyStatement) =>
+  s.actions.map((action) => {
+    const service = servicePrefix(action);
+    const verb = s.effect === "Allow" ? mutatingVerb(action) : "";
+    return { action, service, verb, rest: action.slice(service.length + verb.length) };
+  });
 
 /** The ARN up to its account is dim, the resource itself bright; each `*` or `?` is its own part, to mark it. */
 function arnParts(arn: string): { text: string; dim: boolean }[] {
@@ -97,19 +105,21 @@ function conditionLines(c: PolicyStatement["condition"]): string[] {
           </div>
           <ul class="font-mono text-[12.5px] leading-[21px]">
             <li
-              v-for="(a, j) in s.actions"
+              v-for="(a, j) in actionParts(s)"
               :key="j"
               :class="
                 cn(
                   'selectable font-semibold wrap-anywhere',
-                  j > 0 && servicePrefix(a) !== servicePrefix(s.actions[j - 1]!) && 'mt-2',
-                  wild(s, a) && AMBER,
+                  j > 0 && a.service !== servicePrefix(s.actions[j - 1]!) && 'mt-2',
+                  wild(s, a.action) && AMBER,
                 )
               "
-              :data-wildcard="wild(s, a) || undefined"
+              :data-wildcard="wild(s, a.action) || undefined"
               data-testid="agent-policy-action"
             >
-              <span class="font-normal text-muted-foreground">{{ servicePrefix(a) }}</span>{{ a.slice(servicePrefix(a).length) }}
+              <span class="font-normal text-muted-foreground">{{ a.service }}</span
+              ><span v-if="a.verb" :class="AMBER" data-testid="agent-policy-verb">{{ a.verb }}</span
+              >{{ a.rest }}
             </li>
           </ul>
           <ul class="pl-4 text-xs">
