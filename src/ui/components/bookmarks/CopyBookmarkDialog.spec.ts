@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { normaliseConsoleUrl } from "../../../shared/consoleUrl";
 import { createMockApi } from "../../api/mock";
@@ -37,11 +37,10 @@ describe("CopyBookmarkDialog", () => {
     for (const name of ["prod-admin", "prod-readonly"]) document.querySelector<HTMLElement>(`[data-profile="${name}"] button`)!.click();
     await settle();
     save().click();
-    await settle();
-    expect(save().textContent?.trim()).toBe("Copy to 1");
+    // Each save is several mock calls in a row, which can outlast settle() on a slow CI runner.
+    await vi.waitFor(() => expect(save().textContent?.trim()).toBe("Copy to 1"));
     save().click();
-    await settle();
+    await vi.waitFor(() => expect(wrapper!.emitted("update:open")).toEqual([[false]]));
     expect(calls).toEqual(["prod-admin", "prod-readonly", "prod-readonly"]);
-    expect(wrapper.emitted("update:open")).toEqual([[false]]);
   });
 });
