@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import contents from "../fixtures/vault-contents.json" with { type: "json" };
-import { mockLog, openSettings, row, shot, unlockForChange } from "./helpers";
+import { allowFromMenu, mockLog, openSettings, row, shot, unlockForChange } from "./helpers";
 
 /** These tests are from before scoped credentials only, so it's off; agent-policy.e2e.ts covers it on. */
 async function load(page: Page, query = "") {
@@ -19,7 +19,7 @@ test("an agent's request: who, which profile, why; Enter allows 1 hour (the defa
   await load(page);
   await ask(page, "prod-admin", "List the S3 buckets in production to find the old backups");
   const d = page.getByTestId("agent-dialog");
-  await expect(d).toContainText("Allow Claude Code to use prod-admin?");
+  await expect(d).toContainText("Claude Code wants to use prod-admin");
   await expect(d.getByTestId("agent-reason")).toHaveText("List the S3 buckets in production to find the old backups");
   await expect(d.getByTestId("kind-badge")).toBeVisible();
   await shot(page, info, "agent-prompt");
@@ -36,17 +36,21 @@ test("an agent's request: who, which profile, why; Enter allows 1 hour (the defa
   await expect(d).toBeHidden();
 });
 
-test("Until session ends: offered for SSO and vault profiles only, and logged as such", async ({ page }) => {
+test("Until session ends: offered for SSO and vault profiles only, and logged as such", async ({ page }, info) => {
   await load(page);
   await ask(page, "tooling");
   const d = page.getByTestId("agent-dialog");
   await expect(d.getByTestId("agent-allow-hour")).toBeVisible();
-  await expect(d.getByTestId("agent-allow-session")).toHaveCount(0);
+  await page.getByTestId("agent-allow-more").click();
+  await expect(page.getByTestId("agent-allow-once")).toBeVisible();
+  await expect(page.getByTestId("agent-allow-session")).toHaveCount(0);
+  await shot(page, info, "agent-prompt-menu");
+  await page.keyboard.press("Escape");
   await d.getByTestId("agent-deny").click();
   await expect(d).toBeHidden();
 
   await ask(page, "prod-admin", "Tail the deploy logs");
-  await d.getByTestId("agent-allow-session").click();
+  await allowFromMenu(page, "session");
   await expect(d).toBeHidden();
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["agent_denied", "ready"]);
   expect((await mockLog(page)).calls).toContain("answerAgentPrompt:session");
@@ -56,7 +60,7 @@ test("Deny, and a request without a reason", async ({ page }, info) => {
   await load(page);
   await ask(page, "staging-dev", undefined, "Codex");
   const d = page.getByTestId("agent-dialog");
-  await expect(d).toContainText("Allow Codex to use staging-dev?");
+  await expect(d).toContainText("Codex wants to use staging-dev");
   await expect(d.getByTestId("agent-reason")).toHaveText("Codex didn't say why.");
   await shot(page, info, "agent-prompt-no-reason");
   await page.mouse.click(5, 5);
@@ -80,13 +84,13 @@ test("an agent's AWS CLI asking for a locked vault profile: one dialog asks for 
   await load(page);
   await page.evaluate(() => window.__mkMock!.requestCredentials("dev-user", "Claude Code"));
   const d = page.getByTestId("agent-dialog");
-  await expect(d).toContainText("Allow Claude Code to use dev-user?");
-  await expect(d.getByTestId("agent-allow-once")).toBeDisabled();
+  await expect(d).toContainText("Claude Code wants to use dev-user");
+  await expect(d.getByTestId("agent-allow-hour")).toBeDisabled();
   await expect(d.getByTestId("agent-password")).toBeFocused();
   await shot(page, info, "agent-then-unlock");
 
   await d.getByTestId("agent-password").fill("wrong");
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect(d.getByTestId("agent-error")).toBeVisible();
   await shot(page, info, "agent-unlock-wrong");
   expect((await mockLog(page)).calls).not.toContain("answerAgentPrompt:once");
@@ -109,10 +113,10 @@ test("an agent's request on a computer without the vault key: the dialog asks fo
   await d.getByTestId("agent-password").fill("1234");
   await d.getByTestId("vault-key-input").fill("not a key");
   await expect(d).toContainText("A vault key looks like mintkeep_");
-  await expect(d.getByTestId("agent-allow-once")).toBeDisabled();
+  await expect(d.getByTestId("agent-allow-hour")).toBeDisabled();
   await d.getByTestId("vault-key-input").fill(contents.vaultKey);
   await shot(page, info, "agent-vault-key");
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await page.getByTestId("mfa-dialog").getByTestId("mfa-code").pressSequentially("123456");
   await expect.poll(async () => (await mockLog(page)).cliResults).toEqual(["ok"]);
 });
@@ -122,13 +126,13 @@ test("the vault already unlocked: no password field in the agent dialog", async 
   await page.evaluate(() => window.__mkMock!.requestCredentials("dev-user", "Claude Code"));
   const d = page.getByTestId("agent-dialog");
   await d.getByTestId("agent-password").fill("1234");
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await page.getByTestId("mfa-dialog").getByTestId("mfa-code").pressSequentially("123456");
   await expect.poll(async () => (await mockLog(page)).cliResults).toEqual(["ok"]);
   await page.evaluate(() => window.__mkMock!.requestCredentials("dev-user", "Codex"));
-  await expect(d).toContainText("Allow Codex to use dev-user?");
+  await expect(d).toContainText("Codex wants to use dev-user");
   await expect(d.getByTestId("agent-password")).toHaveCount(0);
-  await expect(d.getByTestId("agent-allow-once")).toBeEnabled();
+  await expect(d.getByTestId("agent-allow-hour")).toBeEnabled();
 });
 
 const meta = async (page: Page) => JSON.parse((await mockLog(page)).metaText);
@@ -184,7 +188,7 @@ test("Settings → Agents → Activity: requests live; who, which profile, why, 
   const d = await openSettings(page, "agent-activity");
   await expect(d.getByTestId("agents-requests-empty")).toBeVisible();
   await ask(page, "prod-admin", LONG_REASON);
-  await page.getByTestId("agent-dialog").getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   await ask(page, "staging-dev", undefined, "Codex");
   await page.getByTestId("agent-dialog").getByTestId("agent-deny").click();
@@ -222,7 +226,7 @@ test("Settings → Agents → Activity: requests live; who, which profile, why, 
 test("stopping the profile's session ends the agents' grants on it", async ({ page }) => {
   await load(page, "?sessions=1");
   await ask(page, "prod-admin", "List the buckets");
-  await page.getByTestId("agent-dialog").getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   const badge = row(page, "prod-admin").getByTestId("agent-grants-badge");
   await expect(badge).toBeVisible();
   await row(page, "prod-admin").getByTestId("session-stop").click();
@@ -233,10 +237,10 @@ test("agent grants on the row: a badge per profile, a line per agent shown by de
   await page.clock.install();
   await load(page, "?sessions=1");
   await ask(page, "prod-admin", "List the S3 buckets in production to find the old backups");
-  await page.getByTestId("agent-dialog").getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   await ask(page, "prod-admin", undefined, "Codex");
-  await expect(page.getByTestId("agent-dialog")).toContainText("Allow Codex to use prod-admin?");
+  await expect(page.getByTestId("agent-dialog")).toContainText("Codex wants to use prod-admin");
   await page.getByTestId("agent-dialog").getByTestId("agent-allow-hour").click();
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready", "ready"]);
 
@@ -364,7 +368,7 @@ test("Settings → Agents → Activity: a chat's title names its group, the prom
   });
   const prompt = page.getByTestId("agent-dialog");
   await expect(prompt.getByTestId("agent-session-name")).toHaveText("S3 bucket audit");
-  await prompt.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   await page.evaluate(() => window.__mkMock!.requestAgentAccess("staging-dev", "Check the deploy", "Codex", undefined, undefined, "Fix the deploy"));
   await page.getByTestId("agent-dialog").getByTestId("agent-deny").click();

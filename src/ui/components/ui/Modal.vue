@@ -36,6 +36,7 @@ function keepOpen(e: Event) {
             <DialogDescription :class="description ? 'mt-0.5 text-[13px] text-muted-foreground' : 'sr-only'">
               {{ description ?? title }}
             </DialogDescription>
+            <slot name="subtitle" />
           </div>
           <DialogClose
             class="-mr-1.5 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"

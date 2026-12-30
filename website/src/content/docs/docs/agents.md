@@ -92,7 +92,7 @@ A profile's own rule comes first, then its group's rule, then the default.
 
 1. The agent runs `mintkeep request` or the MCP tool `request_access`, with the profile, a reason and a policy. See a [full example](/docs/cli-and-mcp/#example-ask-for-access-and-use-it).
 2. MintKeep shows the reason and the policy. You have 5 minutes to answer.
-3. You pick how long: **Allow 10 min**, **Allow 1 hour** or **Until session ends** (12 hours at most). Set the default answer in **Settings → Agents → Permissions**.
+3. You pick how long: **Allow 10 min**, **Allow 1 hour** or **Until session ends** (12 hours at most). The main button gives your default answer, and the menu next to it has the others. Set the default in **Settings → Agents → Permissions**.
 4. The agent runs `aws --profile prod.agent …`. That profile gets credentials cut down to the policy, with `sts get-scoped-credentials`.
 5. If the agent needs more, it asks again with only the missing actions. You approve, and its access grows.
 

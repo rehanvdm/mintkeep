@@ -229,7 +229,8 @@ async function agents() {
   for (const other of OTHER_CHATS) {
     await request(page, other);
     await d.waitFor();
-    await d.getByTestId("agent-allow-once").click();
+    await d.getByTestId("agent-allow-more").click();
+    await page.getByTestId("agent-allow-once").click();
     await d.waitFor({ state: "detached" });
     await page.clock.fastForward("03:00");
   }
@@ -242,10 +243,12 @@ async function agents() {
   await d.waitFor();
   await page.waitForTimeout(300);
   await shot(page, "ask");
-  await mark("ask-allow", d.getByTestId("agent-allow-once"));
-  await d.getByTestId("agent-allow-once").hover();
+  await d.getByTestId("agent-allow-more").click();
+  const once = page.getByTestId("agent-allow-once");
+  await mark("ask-allow", once);
+  await once.hover();
   await shot(page, "ask-hover");
-  await d.getByTestId("agent-allow-once").click();
+  await once.click();
   await d.waitFor({ state: "detached" });
   await away(page);
   await shot(page, "grant-10");

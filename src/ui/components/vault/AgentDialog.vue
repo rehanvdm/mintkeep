@@ -1,17 +1,18 @@
 <script setup lang="ts">
 // Answer an "agent" prompt: a coding agent asks to use a profile. Allow 10 min ("once"), an hour, or until
-// the profile's vault or SSO session ends (12 hours at most); the answer the agent's live grant got, else the one
-// chosen in Settings, is the primary button,
-// on the right, focused and ringed: Enter gives it, from the password field too;
-// Deny (or closing: X, Escape) refuses; a click outside does nothing. Space presses none of the answer buttons. The agent never sees credentials either way. When the profile's keys are in a
+// the profile's vault or SSO session ends (12 hours at most). The answer the agent's live grant got, else the one
+// chosen in Settings, is the primary button, focused and ringed: Enter gives it, from the password field too. The
+// other answers are in the menu next to it. Deny (or closing: X, Escape) refuses; a click outside does nothing.
+// Space presses none of the answers. The agent never sees credentials either way. When the profile's keys are in a
 // locked vault, the vault password is asked here too, so a yes doesn't lead straight into a second prompt.
 // With a scope-down policy the dialog shows it; asking for more than a live grant shows what's new first and
-// the rest folded; wildcard actions are marked, and Deny tells the agent to name each action. The reason, the policy
-// and the password are labelled boxes in one style, no footnotes. "Remember" saves the policy for this
-// profile and agent in the vault: with the vault locked, the password field shows for that too.
+// the rest folded; wildcard actions are marked, and Deny tells the agent to name each action. "Remember" saves the
+// policy for this profile and agent in the vault: with the vault locked, the password field shows for that too. The
+// password sits with the buttons: in the body, its focus would scroll a long policy past the reason.
 import { computed, nextTick, ref, watch } from "vue";
 import { useEventListener } from "@vueuse/core";
-import { ChevronRight, LoaderCircle, TriangleAlert } from "lucide-vue-next";
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
+import { ChevronDown, ChevronRight, LoaderCircle, TriangleAlert } from "lucide-vue-next";
 import { checkPolicy, mergePolicies } from "../../../shared/agentPolicy";
 import { GRANT_LABEL, GRANT_MS, grantButtons, type AgentGrant } from "../../../shared/agents";
 import { colourOf } from "../../../shared/colours";
@@ -24,8 +25,10 @@ import { useVaultUnlock } from "../../composables/useVaultUnlock";
 import Button from "../ui/Button.vue";
 import Checkbox from "../ui/Checkbox.vue";
 import ErrorNote from "../ui/ErrorNote.vue";
+import InfoTip from "../ui/InfoTip.vue";
 import Modal from "../ui/Modal.vue";
 import PasswordInput from "../ui/PasswordInput.vue";
+import { menuClass, menuItemClass } from "../ui/menu";
 import AgentPolicyView from "../AgentPolicyView.vue";
 import VaultKeyField from "./VaultKeyField.vue";
 import { cn, formatTime } from "@/lib/utils";
@@ -102,18 +105,16 @@ const blocked = computed(() => busy.value || (showUnlock.value && (!password.val
 const needsUnlock = ref(false);
 const password = ref("");
 const input = ref<InstanceType<typeof PasswordInput>>();
-/** The primary answer's button, to focus. */
-let primaryButton: HTMLButtonElement | undefined;
-const keepPrimary = (g: AgentGrant, b: unknown) => {
-  if (g === primary.value) primaryButton = (b as InstanceType<typeof Button> | null)?.$el;
-};
+const primaryButton = ref<InstanceType<typeof Button>>();
+const menuOpen = ref(false);
 const buttons = computed(() => grantButtons(props.prompt?.grantedAs ?? props.store.state.value?.settings.agentDefaultGrant ?? "hour", Boolean(props.prompt?.session)));
 const primary = computed(() => buttons.value.at(-1)!);
 
 // Enter gives the primary answer. The Mac app's WebKit can leave a button without focus, so Enter is caught here
 // too. A focused button, link or field handles its own Enter (the password field submits its form).
 useEventListener(window, "keydown", (e: KeyboardEvent) => {
-  if (!open.value || e.key !== "Enter") return;
+  // With the menu open, Enter belongs to the menu.
+  if (!open.value || menuOpen.value || e.key !== "Enter") return;
   // A held Enter must not answer the next queued request before it is read.
   if (e.repeat) return e.preventDefault();
   if (e.defaultPrevented || (e.target as Element | null)?.closest?.("button, a, input, textarea")) return;
@@ -121,11 +122,18 @@ useEventListener(window, "keydown", (e: KeyboardEvent) => {
   void allow(primary.value);
 });
 
+/** The menu is outside the footer's Space guard, and a held Enter must not pick from it either. */
+function guardMenuKey(e: KeyboardEvent) {
+  if (e.key !== " " && !(e.key === "Enter" && e.repeat)) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
 /** Focus the password, or the primary answer, so Enter gives that answer when the dialog comes to the front. */
 function focusDefault(e?: Event) {
   e?.preventDefault();
   if (showUnlock.value) input.value?.focus();
-  else primaryButton?.focus();
+  else primaryButton.value?.$el.focus();
 }
 
 watch(
@@ -136,6 +144,7 @@ watch(
     error.value = undefined;
     showGranted.value = false;
     remember.value = false;
+    menuOpen.value = false;
     needsUnlock.value = Boolean(id) && unlockNeeded();
     if (!id) return;
     await nextTick();
@@ -167,44 +176,29 @@ function allow(grant: AgentGrant) {
 <template>
   <Modal
     :open="open"
-    :title="`Allow ${caller} to use ${label}?`"
-    :class="policy ? 'w-[min(560px,calc(100vw-32px))]' : 'w-[min(460px,calc(100vw-32px))]'"
+    :title="`${caller} wants to use ${label}`"
+    :class="cn('[&>footer]:flex-wrap [&>header]:border-b-0 [&>header]:pb-0', policy ? 'w-[min(560px,calc(100vw-32px))]' : 'w-[min(460px,calc(100vw-32px))]')"
     data-testid="agent-dialog"
     @update:open="(o) => !o && emit('cancel')"
     @open-auto-focus="focusDefault"
     @interact-outside="(e: Event) => e.preventDefault()"
   >
-    <div class="space-y-4">
-      <div class="relative rounded-lg border bg-card px-3 py-2.5">
-        <span
-          v-if="colour"
-          aria-hidden="true"
-          class="absolute top-2 bottom-2 left-0 w-[3px] rounded-full"
-          :style="{ background: colourOf(colour).hex }"
-        />
-        <div class="flex items-baseline gap-2">
-          <div class="min-w-0 flex-1 truncate text-[13px] font-medium" data-testid="agent-profile">
-            {{ label }}
-          </div>
-          <span v-if="profile" class="shrink-0 text-xs text-muted-foreground" data-testid="kind-badge">{{ KIND_LABEL[profile.kind] }}</span>
-        </div>
-        <div v-if="account || label !== prompt?.profile" class="truncate text-xs text-muted-foreground">
-          <span v-if="label !== prompt?.profile" class="font-mono">{{ prompt?.profile }}</span>
-          <span v-if="account && label !== prompt?.profile"> · </span>
-          <span v-if="account">{{ account }}</span>
-        </div>
+    <template #subtitle>
+      <div class="mt-1 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+        <span v-if="colour" aria-hidden="true" class="size-2 shrink-0 rounded-full" :style="{ background: colourOf(colour).hex }" />
+        <span v-if="account" class="truncate font-medium text-foreground">{{ account }}</span>
+        <span v-if="label !== prompt?.profile" class="truncate font-mono text-xs">{{ prompt?.profile }}</span>
+        <span v-if="profile" class="shrink-0" data-testid="kind-badge">{{ KIND_LABEL[profile.kind] }}</span>
+        <template v-if="prompt?.sessionName">
+          <span aria-hidden="true">·</span>
+          <span class="selectable min-w-0 flex-1 truncate" :title="prompt.sessionName" data-testid="agent-session-name">{{ prompt.sessionName }}</span>
+        </template>
       </div>
-
-      <section v-if="prompt?.sessionName" class="space-y-1.5">
-        <h3 :class="LABEL">Agent session</h3>
-        <p class="selectable truncate text-[13px]" data-testid="agent-session-name">{{ prompt.sessionName }}</p>
-      </section>
-      <section class="space-y-1.5">
+    </template>
+    <div class="space-y-4">
+      <section class="space-y-1">
         <h3 :class="LABEL">Reason</h3>
-        <p
-          :class="cn('selectable rounded-lg border bg-card px-3 py-2 text-[13px] break-words', !prompt?.reason && 'text-muted-foreground')"
-          data-testid="agent-reason"
-        >
+        <p :class="cn('selectable text-[13px] leading-relaxed break-words', prompt?.reason ? 'text-foreground/85' : 'text-muted-foreground')" data-testid="agent-reason">
           {{ prompt?.reason || `${caller} didn't say why.` }}
         </p>
       </section>
@@ -228,7 +222,7 @@ function allow(grant: AgentGrant) {
         It wants the whole profile, not just what you allowed before.
       </p>
 
-      <AgentPolicyView v-if="granted && prompt" :store="store" :policy="granted" :copy-id="`${prompt.id}:granted`" compact :folded="!showGranted">
+      <AgentPolicyView v-if="granted && prompt" :store="store" :policy="granted" :copy-id="`${prompt.id}:granted`" :folded="!showGranted">
         <template #label>
           <button
             type="button"
@@ -246,55 +240,69 @@ function allow(grant: AgentGrant) {
       <p v-if="lastsUntil" class="text-xs text-muted-foreground" data-testid="agent-lasts-until">
         What you allow now lasts until at least {{ lastsUntil }}, when its current access ends.
       </p>
-
-      <section v-if="canRemember" class="space-y-2" data-testid="agent-remember-section">
-        <label class="flex items-start gap-2.5">
-          <Checkbox v-model="remember" class="mt-0.5" data-testid="agent-remember" />
-          <span class="text-[13px]">
-            <span class="font-medium">Remember for {{ caller }}</span>
-            <span class="block text-xs text-muted-foreground">
-              Next time {{ caller }} asks for this policy or less on this profile, it gets access with no prompt. Other agents still ask.
-            </span>
-          </span>
-        </label>
-      </section>
-
-      <form v-if="showUnlock" @submit.prevent="allow(primary)">
-        <label class="block">
-          <span :class="LABEL">Vault password</span>
-          <PasswordInput
-            ref="input"
-            v-model="password"
-            class="mt-1.5"
-            autocomplete="current-password"
-            :aria-invalid="Boolean(error)"
-            data-testid="agent-password"
-          />
-        </label>
-        <VaultKeyField v-if="vault.keyNeeded" v-model="vault.vaultKey" class="mt-3" :problem="vault.vaultKey ? vault.keyProblem : undefined" />
-        <button type="submit" class="hidden" />
-      </form>
-      <ErrorNote v-if="error" data-testid="agent-error">{{ error }}</ErrorNote>
     </div>
     <template #footer>
+      <div v-if="showUnlock || error" class="mb-1 w-full space-y-3">
+        <form v-if="showUnlock" @submit.prevent="allow(primary)">
+          <label class="block">
+            <span :class="LABEL">Vault password</span>
+            <PasswordInput
+              ref="input"
+              v-model="password"
+              class="mt-1.5"
+              autocomplete="current-password"
+              :aria-invalid="Boolean(error)"
+              data-testid="agent-password"
+            />
+          </label>
+          <VaultKeyField v-if="vault.keyNeeded" v-model="vault.vaultKey" class="mt-3" :problem="vault.vaultKey ? vault.keyProblem : undefined" />
+          <button type="submit" class="hidden" />
+        </form>
+        <ErrorNote v-if="error" data-testid="agent-error">{{ error }}</ErrorNote>
+      </div>
+      <div v-if="canRemember" class="flex items-center gap-2" data-testid="agent-remember-section">
+        <label class="flex items-center gap-2 text-[13px]">
+          <Checkbox v-model="remember" data-testid="agent-remember" />
+          Remember
+        </label>
+        <InfoTip :text="`Next time ${caller} asks for this policy or less on this profile, it gets access with no prompt. Other agents still ask.`" />
+      </div>
       <!-- The dialog takes focus while the user types elsewhere: a Space must not answer it. Both events, as a button clicks on keyup. -->
-      <div class="contents" @keydown.space.prevent @keyup.space.prevent>
+      <div class="ml-auto flex gap-3" @keydown.space.prevent @keyup.space.prevent>
         <Button variant="outline" data-testid="agent-deny" @click="emit('cancel')">Deny</Button>
-        <div class="ml-auto flex gap-2">
+        <div class="flex rounded-md ring-2 ring-ring ring-offset-2 ring-offset-background">
           <Button
-            v-for="g in buttons"
-            :key="g"
-            :ref="(b) => keepPrimary(g, b)"
-            :variant="g === primary ? undefined : 'outline'"
-            :class="g === primary && 'ring-2 ring-ring ring-offset-2 ring-offset-background'"
+            ref="primaryButton"
+            class="rounded-r-none focus-visible:ring-0"
             :disabled="blocked"
-            :title="g === 'session' ? sessionEnd : undefined"
-            :data-testid="`agent-allow-${g}`"
-            @click="allow(g)"
+            :title="primary === 'session' ? sessionEnd : undefined"
+            :data-testid="`agent-allow-${primary}`"
+            @click="allow(primary)"
           >
-            <LoaderCircle v-if="busy && g === primary" class="size-4 animate-spin" />
-            {{ GRANT_LABEL[g] }}
+            <LoaderCircle v-if="busy" class="size-4 animate-spin" />
+            {{ GRANT_LABEL[primary] }}
           </Button>
+          <DropdownMenuRoot v-model:open="menuOpen" :modal="false">
+            <DropdownMenuTrigger as-child>
+              <Button class="rounded-l-none border-l border-primary-foreground/20 px-1.5" :disabled="blocked" aria-label="Allow for another time" data-testid="agent-allow-more">
+                <ChevronDown class="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuContent align="end" side="top" :side-offset="8" :class="cn(menuClass, 'min-w-40')" @close-auto-focus="focusDefault" @keydown.capture="guardMenuKey">
+                <DropdownMenuItem
+                  v-for="g in buttons.slice(0, -1)"
+                  :key="g"
+                  :class="menuItemClass"
+                  :title="g === 'session' ? sessionEnd : undefined"
+                  :data-testid="`agent-allow-${g}`"
+                  @select="allow(g)"
+                >
+                  {{ GRANT_LABEL[g] }}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenuPortal>
+          </DropdownMenuRoot>
         </div>
       </div>
     </template>

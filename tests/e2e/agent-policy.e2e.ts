@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mockLog, openSettings, shot, unlockForChange } from "./helpers";
+import { allowFromMenu, mockLog, openSettings, shot, unlockForChange } from "./helpers";
 
 const PASSWORD = "1234";
 
@@ -29,7 +29,7 @@ test("the prompt shows the policy; JSON and Copy; a request it covers is reused 
   await expect(d.getByTestId("agent-policy-resource").nth(1)).toHaveAttribute("data-wildcard", "true");
   await expect(d.getByTestId("agent-policy-statement").first()).toContainText("StringLike s3:prefix = app/2026-11/*");
   await expect(d.getByTestId("agent-wildcards")).toHaveCount(0);
-  await expect(d.getByTestId("agent-allow-once")).toBeEnabled();
+  await expect(d.getByTestId("agent-allow-hour")).toBeEnabled();
   await shot(page, info, "agent-prompt-policy");
 
   await d.getByTestId("agent-policy-json-toggle").click();
@@ -39,7 +39,7 @@ test("the prompt shows the policy; JSON and Copy; a request it covers is reused 
   await expect.poll(async () => (await mockLog(page)).copied.at(-1)).toBe(JSON.stringify(READ, null, 2));
   await shot(page, info, "agent-prompt-policy-json");
 
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect(d).toBeHidden();
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   await ask(page, "prod-admin", "Read one log file", doc({ Effect: "Allow", Action: "s3:GetObject", Resource: `${LOGS}/app/2026-11/12/deploy.log` }));
@@ -53,9 +53,9 @@ test("wildcard actions: marked with a note; Allow lets them through; Deny tells 
   const d = page.getByTestId("agent-dialog");
   await expect(d.getByTestId("agent-wildcards")).toContainText("Deny tells Claude Code to name each action");
   await expect(d.locator('[data-testid="agent-policy-action"][data-wildcard]')).toHaveCount(2);
-  await expect(d.getByTestId("agent-allow-once")).toBeEnabled();
+  await expect(d.getByTestId("agent-allow-hour")).toBeEnabled();
   await shot(page, info, "agent-prompt-wildcards");
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   expect((await mockLog(page)).calls).toContain("answerAgentPrompt:once");
 
@@ -81,13 +81,13 @@ test("asking for more: what's new first, what it has folded; a yes covers both",
   await expect(d.getByTestId("agent-policy")).toHaveCount(2);
   await expect(d.getByTestId("agent-policy").nth(1)).toContainText("s3:ListBucket");
   await shot(page, info, "agent-prompt-widen");
-  await d.getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready", "ready"]);
   await ask(page, "prod-admin", undefined, doc({ Effect: "Allow", Action: "s3:GetObject", Resource: `${LOGS}/app/2026-11/a.log` }));
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready", "ready", "reused"]);
 });
 
-test("a long policy scrolls inside the prompt; the buttons stay in view", async ({ page }, info) => {
+test("a long policy scrolls with the prompt; the buttons stay in view", async ({ page }, info) => {
   await load(page);
   const statements = ["s3", "logs", "ec2", "lambda", "dynamodb", "sqs", "sns", "cloudwatch"].map((svc, i) => ({
     Sid: `Read${svc}`,
@@ -98,14 +98,14 @@ test("a long policy scrolls inside the prompt; the buttons stay in view", async 
   await ask(page, "prod-admin", "Inventory everything the app uses", doc(...statements));
   const d = page.getByTestId("agent-dialog");
   await expect(d.getByTestId("agent-policy-statement")).toHaveCount(8);
-  await expect(d.getByTestId("agent-allow-once")).toBeInViewport();
+  await expect(d.getByTestId("agent-allow-hour")).toBeInViewport();
   await shot(page, info, "agent-prompt-long-policy");
 });
 
 test("Requests: a line with a policy says so, and opens to it with Copy", async ({ page }, info) => {
   await load(page);
   await ask(page, "prod-admin", "Read last month's app logs", READ);
-  await page.getByTestId("agent-dialog").getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   const d = await openSettings(page, "agent-activity");
   const line = d.getByTestId("agents-request").first();
@@ -135,7 +135,7 @@ test("scoped only: no policy is refused without a prompt; an agent's own-credent
 test("Agents → General: the scoped switch, the IAM policy (Show / Copy)", async ({ page }, info) => {
   await load(page);
   await ask(page, "prod-admin", "Read last month's app logs", READ);
-  await page.getByTestId("agent-dialog").getByTestId("agent-allow-once").click();
+  await allowFromMenu(page, "once");
   await expect.poll(async () => (await mockLog(page)).agentResults).toEqual(["ready"]);
   expect((await mockLog(page)).configText).toContain("[profile prod-admin.agent]");
   await expect(page.locator('[data-testid="profile-row"][data-profile="prod-admin.agent"]')).toHaveCount(0);

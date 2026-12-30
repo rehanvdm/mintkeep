@@ -45,6 +45,12 @@ export async function openSettings(page: Page, section?: SettingsPageId) {
 export const openVault = (page: Page) => openSettings(page, "vault");
 export const openSso = (page: Page) => openSettings(page, "sso");
 
+/** An answer that isn't the main button: it's in the menu next to it. */
+export async function allowFromMenu(page: Page, grant: "once" | "session") {
+  await page.getByTestId("agent-allow-more").click();
+  await page.getByTestId(`agent-allow-${grant}`).click();
+}
+
 /** The mock's vault locks again after each use, so every change asks. */
 export async function unlockForChange(page: Page) {
   const d = page.getByTestId("unlock-dialog");

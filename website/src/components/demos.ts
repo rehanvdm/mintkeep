@@ -171,7 +171,7 @@ async function log(p: Player) {
   block(p);
   ask(p);
   await p.wait(700);
-  await p.click(id("agent-allow-once"));
+  await p.click(id("agent-allow-hour"));
   await p.click(id("settings-button"));
   await p.click(id("settings-nav-agent-activity"));
   const group = await p.find(id("agents-group-toggle"));

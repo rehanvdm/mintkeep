@@ -15,7 +15,6 @@ const props = defineProps<{
   policy: string;
   /** The prompt's or Requests line's id. */
   copyId: string;
-  compact?: boolean;
   /** Shows only the label row. */
   folded?: boolean;
 }>();
@@ -32,6 +31,19 @@ const json = computed(() => {
 const showJson = ref(false);
 const AMBER = "text-amber-700 dark:text-amber-300";
 const wild = (s: PolicyStatement, r: string) => s.effect === "Allow" && hasWildcard(r);
+
+/** Hangs each line below the actions from them, like a file tree. 9px is half a line. */
+const BRANCH =
+  "relative leading-[18px] before:absolute before:top-[9px] before:-left-[13px] before:w-2 before:border-t before:border-foreground/30 after:absolute after:top-0 after:-left-[13px] after:h-[9px] after:border-l after:border-foreground/30 not-last:after:h-full";
+
+const servicePrefix = (action: string) => action.slice(0, action.indexOf(":") + 1);
+
+/** The ARN up to its account is dim, the resource itself bright; each `*` or `?` is its own part, to mark it. */
+function arnParts(arn: string): { text: string; dim: boolean }[] {
+  const head = /^(?:[^:]*:){5}/.exec(arn)?.[0] ?? "";
+  const cut = (text: string, dim: boolean) => text.split(/([*?]+)/).filter(Boolean).map((x) => ({ text: x, dim }));
+  return [...cut(head, true), ...cut(arn.slice(head.length), false)];
+}
 
 /** `{"StringEquals": {"aws:RequestedRegion": "eu-west-1"}}` → "StringEquals aws:RequestedRegion = eu-west-1". */
 function conditionLines(c: PolicyStatement["condition"]): string[] {
@@ -71,56 +83,48 @@ function conditionLines(c: PolicyStatement["condition"]): string[] {
         </Button>
       </template>
     </div>
-    <div v-if="!folded" class="overflow-hidden rounded-lg border">
+    <div v-if="!folded">
       <pre
         v-if="showJson"
-        :class="cn('selectable overflow-auto px-3 py-2 font-mono text-[11.5px] leading-[1.55]', compact ? 'max-h-40' : 'max-h-64')"
+        class="selectable overflow-x-auto rounded-lg border px-3 py-2 font-mono text-[11.5px] leading-[1.55]"
         data-testid="agent-policy-json"
         >{{ json }}</pre>
-      <ol v-else :class="cn('divide-y overflow-auto', compact ? 'max-h-40' : 'max-h-64')">
-        <li v-for="(s, i) in statements" :key="i" class="space-y-1 px-3 py-2" data-testid="agent-policy-statement">
-          <ul class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
-            <li v-if="s.effect !== 'Allow'">
-              <Badge :class="cn('font-normal', TONE.no)">Deny</Badge>
-            </li>
-            <li v-if="s.notAction" class="text-xs text-muted-foreground">All but</li>
+      <ol v-else class="space-y-3.5">
+        <li v-for="(s, i) in statements" :key="i" data-testid="agent-policy-statement">
+          <div v-if="s.effect !== 'Allow'" class="mb-1 flex items-center gap-2">
+            <Badge :class="cn('font-normal', TONE.no)">Deny</Badge>
+            <span v-if="s.notAction" class="text-xs text-muted-foreground">All but</span>
+          </div>
+          <ul class="font-mono text-[12.5px] leading-[21px]">
             <li
               v-for="(a, j) in s.actions"
               :key="j"
-              :class="cn('selectable font-mono text-[11.5px] break-all', wild(s, a) && AMBER)"
+              :class="
+                cn(
+                  'selectable font-semibold wrap-anywhere',
+                  j > 0 && servicePrefix(a) !== servicePrefix(s.actions[j - 1]!) && 'mt-2',
+                  wild(s, a) && AMBER,
+                )
+              "
               :data-wildcard="wild(s, a) || undefined"
               data-testid="agent-policy-action"
             >
-              {{ a }}
+              <span class="font-normal text-muted-foreground">{{ servicePrefix(a) }}</span>{{ a.slice(servicePrefix(a).length) }}
             </li>
           </ul>
-          <div class="flex gap-1.5 text-xs">
-            <span class="shrink-0 text-muted-foreground">{{ s.notResource ? "not on" : "on" }}</span>
-            <ul class="min-w-0 space-y-0.5">
-              <li
-                v-for="(r, j) in s.resources"
-                :key="j"
-                :class="
-                  cn(
-                    r === '*' ? 'text-muted-foreground' : 'selectable font-mono text-[11.5px] break-all',
-                    wild(s, r) && AMBER,
-                  )
-                "
-                :data-wildcard="wild(s, r) || undefined"
-                data-testid="agent-policy-resource"
-              >
-                {{ r === "*" ? "any resource" : r }}
-              </li>
-            </ul>
-          </div>
-          <div v-if="s.condition" class="flex gap-1.5 text-xs">
-            <span class="shrink-0 text-muted-foreground">only if</span>
-            <ul class="min-w-0 space-y-0.5">
-              <li v-for="(c, j) in conditionLines(s.condition)" :key="j" class="selectable font-mono text-[11.5px] break-all">
-                {{ c }}
-              </li>
-            </ul>
-          </div>
+          <ul class="pl-4 text-xs">
+            <li v-for="(r, j) in s.resources" :key="j" :class="BRANCH" :data-wildcard="wild(s, r) || undefined" data-testid="agent-policy-resource">
+              <span v-if="s.notResource" class="text-muted-foreground">not on&nbsp;</span>
+              <span v-if="r === '*'" :class="cn('text-muted-foreground', wild(s, r) && AMBER)">any resource</span>
+              <span v-else class="selectable font-mono text-[11.5px] wrap-anywhere">
+                <span v-for="(x, k) in arnParts(r)" :key="k" :class="cn(x.dim && 'text-muted-foreground', wild(s, x.text) && AMBER)">{{ x.text }}</span>
+              </span>
+            </li>
+            <li v-for="(c, j) in conditionLines(s.condition)" :key="`if-${j}`" :class="BRANCH">
+              <span class="text-muted-foreground">only if&nbsp;</span>
+              <span class="selectable font-mono text-[11.5px] wrap-anywhere">{{ c }}</span>
+            </li>
+          </ul>
         </li>
       </ol>
     </div>
