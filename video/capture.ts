@@ -243,7 +243,9 @@ async function agents() {
   await d.waitFor();
   await page.waitForTimeout(300);
   await shot(page, "ask");
+  await mark("ask-more", d.getByTestId("agent-allow-more"));
   await d.getByTestId("agent-allow-more").click();
+  await shot(page, "ask-menu");
   const once = page.getByTestId("agent-allow-once");
   await mark("ask-allow", once);
   await once.hover();

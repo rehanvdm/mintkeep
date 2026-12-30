@@ -10,6 +10,6 @@ ffmpeg -y -loglevel error -ss 9.5 -i $in -frames:v 1 -vf scale=1600:-1 -q:v 4 pu
 crop() { ffmpeg -y -loglevel error -i "../video/.out/app/$1.png" -vf "crop=$3" "src/assets/agent-$2.png"; }
 crop setup setup 1276:576:594:262
 crop grant-09 grant 1712:896:184:144
-crop re-list remember 1276:302:594:1000
+crop re-list remember 1272:268:596:1000
 crop activity log 1276:766:594:262
 ls -lh public/launch*

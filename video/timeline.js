@@ -432,11 +432,13 @@ function setup(B) {
   move(-0.6, [760, 600], 0.01);
   view(0.6, "ask", 0.25);
   say("notify", 0.6);
-  cam(1.3, [520, 290], 1.62, 1);
-  cam(3.6, [520, 400], 1.62, 1.6);
-  cam(5.9, [520, 520], 1.6, 0.8);
-  move(6.4, "ask-allow", 0.9);
-  view(7.2, "ask-hover", 0.1);
+  cam(1.3, all, 1.5, 1);
+  cam(3.6, all, 1.65, 3);
+  move(6.3, "ask-more", 0.55);
+  click(6.95);
+  view(7, "ask-menu", 0.1);
+  move(7.1, "ask-allow", 0.4);
+  view(7.4, "ask-hover", 0.1);
   click(7.8);
   view(7.9, "grant-10", 0.25);
   say("ok", 7.9);
